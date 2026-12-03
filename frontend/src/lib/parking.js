@@ -36,6 +36,21 @@ export function buildParkingToHospitalRoute(hospital, parking) {
   }
 }
 
+export function buildParkingNavigation(hospital, parking) {
+  const empty = { drivingUrl: '', walkingUrl: '' }
+  if (!hospital || !parking) return empty
+  const { origin, destination } = buildParkingToHospitalRoute(hospital, parking)
+  const valid = p => Number.isFinite(p?.longitude) && p.longitude >= 73 && p.longitude <= 136
+    && Number.isFinite(p?.latitude) && p.latitude >= 3 && p.latitude <= 54
+  if (!valid(origin) || !valid(destination)) return empty
+  const point = (p, name) => [p.longitude, p.latitude, name || '地图地点'].join(',')
+  const link = params => `https://uri.amap.com/navigation?${new URLSearchParams({ ...params, src: 'CareGuide' })}`
+  return {
+    drivingUrl: link({ to: point(origin, parking.name), mode: 'car' }),
+    walkingUrl: link({ from: point(origin, parking.name), to: point(destination, hospital.name), mode: 'walk' }),
+  }
+}
+
 function requireRealPayload(payload) {
   if (!payload || payload.simulation !== false) {
     throw new Error('Real map mode received simulation data')

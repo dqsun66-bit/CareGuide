@@ -734,3 +734,15 @@ def test_missing_provider_configuration_is_explicit(monkeypatch):
 
     assert response.status_code == 503
     assert response.json()['detail']['code'] == 'provider_unconfigured'
+
+def test_explicit_empty_city_searches_nationwide_without_changing_legacy_default():
+    amap=ScriptedAmap()
+    app.dependency_overrides[get_amap_client]=lambda:amap
+    try:
+        with TestClient(app) as client:
+            explicit=client.get('/map/hospitals/search',params={'q':'合肥医院','city':''})
+            legacy=client.get('/map/hospitals/search',params={'q':'泰州市人民医院'})
+        assert explicit.status_code==legacy.status_code==200
+        assert amap.hospital_calls==[('合肥医院',None),('泰州市人民医院','泰州')]
+    finally:
+        app.dependency_overrides.pop(get_amap_client,None)

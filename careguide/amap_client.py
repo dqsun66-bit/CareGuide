@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from careguide.amap_models import (
     Coordinate,
     HospitalPoi,
+    is_campus_destination,
     MapRoute,
     ParkingCandidate,
     RouteRequest,
@@ -62,7 +63,7 @@ def _hospital(item: Any, observed_at: datetime) -> HospitalPoi | None:
     if not isinstance(item, dict):
         return None
     location = _coordinate(item.get('location'))
-    if not location or not item.get('id') or not item.get('name'):
+    if not location or not item.get('id') or not item.get('name') or not is_campus_destination(str(item['name'])):
         return None
     navi = item.get('navi') if isinstance(item.get('navi'), dict) else {}
     return HospitalPoi(

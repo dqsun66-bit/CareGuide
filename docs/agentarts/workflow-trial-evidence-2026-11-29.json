@@ -1,0 +1,124 @@
+[
+  {
+    "query": "你好",
+    "decision": {
+      "kind": "greeting"
+    },
+    "state_present": false,
+    "http_status": 200,
+    "answer": "您好，我可以帮助查询官方挂号资料、院区停车和路线，也支持独立合成演示。请告诉我本次需要什么帮助。"
+  },
+  {
+    "query": "你好",
+    "decision": {
+      "kind": "greeting"
+    },
+    "state_present": false,
+    "http_status": 200,
+    "answer": "您好，我可以帮助查询官方挂号资料、院区停车和路线，也支持独立合成演示。请告诉我本次需要什么帮助。"
+  },
+  {
+    "query": "泰州市人民医院总院区怎么用手机挂号？",
+    "decision": {
+      "kind": "registration",
+      "hospital_query": "泰州市人民医院总院区",
+      "city": "泰州"
+    },
+    "state_present": true,
+    "http_status": 200,
+    "answer": "医院官网公开页面确认，关注“泰州市人民医院”微信公众号后，可从“就诊中心”进入“挂号小程序”，添加就诊人并按提示完成实名认证；该小程序已上线预约挂号功能，一个公众号可添加多名就诊人。官方页面未公开总院区现场挂号渠道、取号步骤或来院需携带的完整材料清单，因此身份证、医保卡、病历等具体要求仍应以挂号小程序提示、预约短信及医院当日通知为准。\n微信小程序入口（项目实测的分享口令）：#小程序://泰州人民医院互联网医院/1wGRDDgpEQNsJGg\n复制上一行从 # 开始的完整口令，发送到微信文件传输助手，点开发出的消息进入医院小程序首页，再选择“当日挂号”或“预约挂号”。\n\n[医院官网来源](https://www.jstzhospital.com/gwrk/xwzx/yyxw/content_1772)"
+  },
+  {
+    "query": "查询南京医科大学附属泰州人民医院太湖路366号周边停车场，列前两个",
+    "decision": {
+      "kind": "parking",
+      "hospital_query": "南京医科大学附属泰州人民医院太湖路366号",
+      "city": "泰州",
+      "limit": 2
+    },
+    "state_present": true,
+    "http_status": 200,
+    "answer": "请先确认要去的院区：\n\n1. 南京医科大学附属泰州人民医院（太湖路366号）\n2. 南京医科大学附属泰州人民医院门诊（太湖路366号南京医科大学附属泰州人民医院）\n3. 南京医科大学附属泰州人民医院地下停车场（太湖路366号南京医科大学附属泰州人民医院）\n4. 南京医科大学附属泰州人民医院住院部胸痛中心（太湖路366号南京医科大学附属泰州人民医院）\n5. 泰州市人民医院总院区二期人才公寓A座（太湖路366号南京医科大学附属泰州人民医院）\n6. 泰州市人民医院停车场（太湖路366号南京医科大学附属泰州人民医院）\n7. 南京医科大学附属泰州人民医院地面停车场（太湖路366号南京医科大学附属泰州人民医院）\n8. 南京医科大学附属泰州人民医院创伤中心（凤凰街道太湖路366号南京医科大学附属泰州人民医院东区六楼23床）\n9. 南京医科大学附属泰州人民医院耳鼻咽喉-头颈1科（凤凰街道太湖路366号人民医院门诊3楼）\n10. 万柿便利(泰州人民医院店)（太湖路366号门诊一楼主通道）"
+  },
+  {
+    "query": "选第一个院区，停车场列前两个",
+    "decision": {
+      "kind": "select",
+      "index": 1
+    },
+    "state_present": true,
+    "http_status": 200,
+    "answer": "已确认院区：南京医科大学附属泰州人民医院（太湖路366号）。\n\n1. **南京医科大学附属泰州人民医院地面停车场**\n   地图标注距院区约 52 米 · [驾车导航](https://uri.amap.com/navigation?to=119.935725%2C32.437378%2C%E5%8D%97%E4%BA%AC%E5%8C%BB%E7%A7%91%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E6%B3%B0%E5%B7%9E%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2%E5%9C%B0%E9%9D%A2%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n2. **泰州市人民医院停车场**\n   地图标注距院区约 82 米 · [驾车导航](https://uri.amap.com/navigation?to=119.93446408%2C32.44004846%2C%E6%B3%B0%E5%B7%9E%E5%B8%82%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n3. **南京医科大学附属泰州人民医院地下停车场**\n   地图标注距院区约 87 米 · [驾车导航](https://uri.amap.com/navigation?to=119.936572%2C32.437634%2C%E5%8D%97%E4%BA%AC%E5%8C%BB%E7%A7%91%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E6%B3%B0%E5%B7%9E%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2%E5%9C%B0%E4%B8%8B%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n回复“选第一个”或“选第二个”，可同时获取驾车和停车后步行路线。\n\n实时余位和无障碍可通行性未核验，请以现场为准。"
+  },
+  {
+    "query": "选第二个",
+    "decision": {
+      "kind": "select",
+      "index": 2
+    },
+    "state_present": true,
+    "http_status": 200,
+    "answer": "已选定 **泰州市人民医院停车场**。\n\n[驾车去停车场](https://uri.amap.com/navigation?to=119.93446408%2C32.44004846%2C%E6%B3%B0%E5%B7%9E%E5%B8%82%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n[停车后步行到院区](https://uri.amap.com/navigation?to=119.935718%2C32.437409%2C%E5%8D%97%E4%BA%AC%E5%8C%BB%E7%A7%91%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E6%B3%B0%E5%B7%9E%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2&mode=walk&src=CareGuide&from=119.93446408%2C32.44004846%2C%E5%81%9C%E8%BD%A6%E5%9C%B0%E7%82%B9)\n\n地图步行路线约 402 米，预计 322 秒。\n\n未核验实时余位、入口可通行性及无障碍状态；院区定位点不能替代真实门诊入口。"
+  },
+  {
+    "query": "恢复停车任务",
+    "decision": {
+      "kind": "resume"
+    },
+    "state_present": true,
+    "http_status": 200,
+    "answer": "已恢复当前停车任务，未重新查询。\n\n已选定 **泰州市人民医院停车场**。\n\n[驾车去停车场](https://uri.amap.com/navigation?to=119.93446408%2C32.44004846%2C%E6%B3%B0%E5%B7%9E%E5%B8%82%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n[停车后步行到院区](https://uri.amap.com/navigation?to=119.935718%2C32.437409%2C%E5%8D%97%E4%BA%AC%E5%8C%BB%E7%A7%91%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E6%B3%B0%E5%B7%9E%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2&mode=walk&src=CareGuide&from=119.93446408%2C32.44004846%2C%E5%81%9C%E8%BD%A6%E5%9C%B0%E7%82%B9)\n\n地图步行路线约 402 米，预计 322 秒。\n\n未核验实时余位、入口可通行性及无障碍状态；院区定位点不能替代真实门诊入口。"
+  },
+  {
+    "query": "开始独立合成评委演示",
+    "decision": {
+      "kind": "judge_start",
+      "operation": "overview"
+    },
+    "state_present": true,
+    "http_status": 200,
+    "answer": "以下为独立合成演示结果，不是真实医院预约或审核。\n\n```json\n{\n  \"role\": \"独立模拟评委\",\n  \"operations\": [\n    \"overview\",\n    \"slots\",\n    \"book\",\n    \"reschedule\",\n    \"cancel\",\n    \"confirm\",\n    \"reject\",\n    \"appointments\",\n    \"handoffs\",\n    \"handle\",\n    \"resolve\",\n    \"submissions\",\n    \"approve\",\n    \"decline\",\n    \"publish\",\n    \"evaluate\"\n  ]\n}\n```"
+  },
+  {
+    "query": "查看合成号源",
+    "decision": {
+      "kind": "judge",
+      "operation": "slots"
+    },
+    "state_present": true,
+    "http_status": 200,
+    "answer": "以下为独立合成演示结果，不是真实医院预约或审核。\n\n```json\n{\n  \"doctors\": [\n    {\n      \"id\": \"PRA-CARD-01\",\n      \"name\": \"合成医生甲\",\n      \"department\": \"心血管内科\",\n      \"simulation\": true\n    },\n    {\n      \"id\": \"PRA-GASTRO-01\",\n      \"name\": \"合成医生乙\",\n      \"department\": \"消化内科\",\n      \"simulation\": true\n    }\n  ],\n  \"slots\": [\n    {\n      \"id\": \"SLOT-CARD-001\",\n      \"practitioner_id\": \"PRA-CARD-01\",\n      \"department\": \"心血管内科\",\n      \"start\": \"2030-01-02T09:00:00+08:00\",\n      \"end\": \"2030-01-02T09:15:00+08:00\",\n      \"status\": \"free\",\n      \"simulation\": true\n    },\n    {\n      \"id\": \"SLOT-GASTRO-001\",\n      \"practitioner_id\": \"PRA-GASTRO-01\",\n      \"department\": \"消化内科\",\n      \"start\": \"2030-01-02T10:00:00+08:00\",\n      \"end\": \"2030-01-02T10:15:00+08:00\",\n      \"status\": \"free\",\n      \"simulation\": true\n    }\n  ]\n}\n```"
+  },
+  {
+    "query": "模拟预约第一个号源",
+    "decision": {
+      "kind": "judge",
+      "operation": "book",
+      "slot_id": "SLOT-CARD-001"
+    },
+    "state_present": true,
+    "http_status": 200,
+    "answer": "以下为独立合成演示，不是真实医院预约或审核。\n\n1. 合成记录 ACT-13E09204BBC7：待确认，尚未执行\n\n   说明：这是 CareGuide 合成医院操作。确认后才会执行，不能用于真实就诊。\n\n   拟操作号源：SLOT-CARD-001\n\n这是待确认提议，尚未执行。回复“确认”执行，或说明拒绝。"
+  },
+  {
+    "query": "确认",
+    "decision": {
+      "kind": "judge",
+      "operation": "confirm",
+      "item_id": "ACT-13E09204BBC7"
+    },
+    "state_present": true,
+    "http_status": 200,
+    "answer": "以下为独立合成演示，不是真实医院预约或审核。\n\n1. 合成记录 ACT-13E09204BBC7：已完成\n\n   拟操作号源：SLOT-CARD-001"
+  },
+  {
+    "query": "查看合成预约记录",
+    "decision": {
+      "kind": "judge",
+      "operation": "appointments"
+    },
+    "state_present": true,
+    "http_status": 200,
+    "answer": "以下为独立合成演示，不是真实医院预约或审核。\n\n1. 合成记录 APT-41E3428C920B：已预约\n\n   号源编号：SLOT-CARD-001\n\n   时段：2030-01-02T09:00:00+08:00"
+  }
+]

@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-03",
+  "scope": "AgentArts DEBUG actual model and live gateway, not public mobile runtime",
+  "workflow": "CareGuide就医出行任务流",
+  "version": "v20261203_hospital_memory",
+  "version_id": "1796308213063",
+  "turn_count": 12,
+  "all_gateway_http_200": true,
+  "deployed_to_instance": false,
+  "steps": [
+    {
+      "query": "查询下合肥医院",
+      "http": 200,
+      "decision": "{\"kind\":\"hospital\",\"hospital_query\":\"\",\"city\":\"合肥\",\"limit\":3}",
+      "inputTokens": 491,
+      "phase": "hospital_list",
+      "answer": "找到以下医院，请确认要查询哪一家：\n\n1. **中国科学技术大学附属第一医院(安徽省立医院)**\n   合肥市 庐江路17号(四牌楼地铁站B口步行430米)\n\n2. **安徽医科大学第一附属医院绩溪路院区**\n   合肥市 绩溪路218号\n\n3. **安徽省儿童医院(望江路院区)**\n   合肥市 芜湖路街道望江东路39号\n\n资料来自高德地图。回复“选第一个”等编号确认医院，再继续查询停车。挂号入口需核对该院官方资料。"
+    },
+    {
+      "query": "选第一个",
+      "http": 200,
+      "decision": "{\"kind\":\"select\",\"index\":1}",
+      "inputTokens": 729,
+      "phase": "hospital_selected",
+      "answer": "已确认 **中国科学技术大学附属第一医院(安徽省立医院)**（庐江路17号(四牌楼地铁站B口步行430米)）。可以继续询问这家医院周边停车。"
+    },
+    {
+      "query": "这家医院附近怎么停车",
+      "http": 200,
+      "decision": "{\"kind\":\"parking\"}",
+      "inputTokens": 741,
+      "phase": "parking",
+      "answer": "已确认院区：中国科学技术大学附属第一医院(安徽省立医院)（庐江路17号(四牌楼地铁站B口步行430米)）。\n\n1. **中国科学技术大学附属第一医院总院地下停车场**\n   地图标注距院区约 28 米 · [驾车导航](https://uri.amap.com/navigation?to=117.289682%2C31.857945%2C%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%AC%AC%E4%B8%80%E5%8C%BB%E9%99%A2%E6%80%BB%E9%99%A2%E5%9C%B0%E4%B8%8B%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n2. **富世广场A座停车场**\n   地图标注距院区约 75 米 · [驾车导航](https://uri.amap.com/navigation?to=117.290388%2C31.85849%2C%E5%AF%8C%E4%B8%96%E5%B9%BF%E5%9C%BAA%E5%BA%A7%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n3. **中国科学技术大学附属第一医院总院地面停车场**\n   地图标注距院区约 105 米 · [驾车导航](https://uri.amap.com/navigation?to=117.289619%2C31.857669%2C%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%AC%AC%E4%B8%80%E5%8C%BB%E9%99%A2%E6%80%BB%E9%99%A2%E5%9C%B0%E9%9D%A2%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n回复“选第一个”或“选第二个”，可同时获取驾车和停车后步行路线。\n\n实时余位和无障碍可通行性未核验，请以现场为准。"
+    },
+    {
+      "query": "选第一个",
+      "http": 200,
+      "decision": "{\"kind\":\"select\",\"index\":1}",
+      "inputTokens": 884,
+      "phase": "parking",
+      "answer": "已选定 **中国科学技术大学附属第一医院总院地下停车场**。\n\n[驾车去停车场](https://uri.amap.com/navigation?to=117.289682%2C31.857945%2C%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%AC%AC%E4%B8%80%E5%8C%BB%E9%99%A2%E6%80%BB%E9%99%A2%E5%9C%B0%E4%B8%8B%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n[停车后步行到院区](https://uri.amap.com/navigation?to=117.289592%2C31.857833%2C%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%AC%AC%E4%B8%80%E5%8C%BB%E9%99%A2%28%E5%AE%89%E5%BE%BD%E7%9C%81%E7%AB%8B%E5%8C%BB%E9%99%A2%29&mode=walk&src=CareGuide&from=117.289682%2C31.857945%2C%E5%81%9C%E8%BD%A6%E5%9C%B0%E7%82%B9)\n\n地图步行路线约 50 米，预计 40 秒。\n\n未核验实时余位、入口可通行性及无障碍状态；院区定位点不能替代真实门诊入口。"
+    },
+    {
+      "query": "那这家医院怎么挂号呢？",
+      "http": 200,
+      "decision": "{\"kind\":\"registration\"}",
+      "inputTokens": 899,
+      "phase": "parking",
+      "answer": "您已确认的是 **中国科学技术大学附属第一医院(安徽省立医院)**（庐江路17号(四牌楼地铁站B口步行430米)）。\n\n[打开医院官网预约挂号页面](https://www.ahslyy.com.cn/jyb/col1258/index)\n\n当前已确认地址为庐江路17号，对应官网的“中区”，请在预约页面选择中区。\n按院方页面提示登录、填写就诊信息并完成预约。\n\n[查看官网预约须知](https://www.ahslyy.com.cn/col205/873009)\n院区、号源及就诊要求以医院页面和预约通知为准。\n\n[医院官网来源](https://www.ahslyy.com.cn/jyb/col1258/index)"
+    },
+    {
+      "query": "挂号链接呢",
+      "http": 200,
+      "decision": "{\"kind\":\"registration\"}",
+      "inputTokens": 954,
+      "phase": "parking",
+      "answer": "您已确认的是 **中国科学技术大学附属第一医院(安徽省立医院)**（庐江路17号(四牌楼地铁站B口步行430米)）。\n\n[打开医院官网预约挂号页面](https://www.ahslyy.com.cn/jyb/col1258/index)\n\n当前已确认地址为庐江路17号，对应官网的“中区”，请在预约页面选择中区。\n按院方页面提示登录、填写就诊信息并完成预约。\n\n[查看官网预约须知](https://www.ahslyy.com.cn/col205/873009)\n院区、号源及就诊要求以医院页面和预约通知为准。\n\n[医院官网来源](https://www.ahslyy.com.cn/jyb/col1258/index)"
+    },
+    {
+      "query": "恢复刚才的停车路线",
+      "http": 200,
+      "decision": "{\"kind\":\"resume\"}",
+      "inputTokens": 965,
+      "phase": "parking",
+      "answer": "已恢复当前停车任务，未重新查询。\n\n已选定 **中国科学技术大学附属第一医院总院地下停车场**。\n\n[驾车去停车场](https://uri.amap.com/navigation?to=117.289682%2C31.857945%2C%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%AC%AC%E4%B8%80%E5%8C%BB%E9%99%A2%E6%80%BB%E9%99%A2%E5%9C%B0%E4%B8%8B%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n[停车后步行到院区](https://uri.amap.com/navigation?to=117.289592%2C31.857833%2C%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%AC%AC%E4%B8%80%E5%8C%BB%E9%99%A2%28%E5%AE%89%E5%BE%BD%E7%9C%81%E7%AB%8B%E5%8C%BB%E9%99%A2%29&mode=walk&src=CareGuide&from=117.289682%2C31.857945%2C%E5%81%9C%E8%BD%A6%E5%9C%B0%E7%82%B9)\n\n地图步行路线约 50 米，预计 40 秒。\n\n未核验实时余位、入口可通行性及无障碍状态；院区定位点不能替代真实门诊入口。"
+    },
+    {
+      "query": "泰州市人民医院总院区怎么用手机挂号",
+      "http": 200,
+      "decision": "{\"kind\":\"registration\",\"hospital_query\":\"泰州市人民医院总院区\",\"city\":\"泰州\"}",
+      "inputTokens": 997,
+      "phase": "registration",
+      "answer": "医院官网公开页面确认，关注“泰州市人民医院”微信公众号后，可从“就诊中心”进入“挂号小程序”，添加就诊人并按提示完成实名认证；该小程序已上线预约挂号功能，一个公众号可添加多名就诊人。官方页面未公开总院区现场挂号渠道、取号步骤或来院需携带的完整材料清单，因此身份证、医保卡、病历等具体要求仍应以挂号小程序提示、预约短信及医院当日通知为准。\n微信小程序入口（项目实测的分享口令）：#小程序://泰州人民医院互联网医院/1wGRDDgpEQNsJGg\n复制上一行从 # 开始的完整口令，发送到微信文件传输助手，点开发出的消息进入医院小程序首页，再选择“当日挂号”或“预约挂号”。\n\n[医院官网来源](https://www.jstzhospital.com/gwrk/xwzx/yyxw/content_1772)"
+    },
+    {
+      "query": "能给我这家医院的挂号入口吗？",
+      "http": 200,
+      "decision": "{\"kind\":\"registration\"}",
+      "inputTokens": 998,
+      "phase": "registration",
+      "answer": "医院官网公开页面确认，关注“泰州市人民医院”微信公众号后，可从“就诊中心”进入“挂号小程序”，添加就诊人并按提示完成实名认证；该小程序已上线预约挂号功能，一个公众号可添加多名就诊人。官方页面未公开总院区现场挂号渠道、取号步骤或来院需携带的完整材料清单，因此身份证、医保卡、病历等具体要求仍应以挂号小程序提示、预约短信及医院当日通知为准。\n微信小程序入口（项目实测的分享口令）：#小程序://泰州人民医院互联网医院/1wGRDDgpEQNsJGg\n复制上一行从 # 开始的完整口令，发送到微信文件传输助手，点开发出的消息进入医院小程序首页，再选择“当日挂号”或“预约挂号”。\n\n[医院官网来源](https://www.jstzhospital.com/gwrk/xwzx/yyxw/content_1772)"
+    },
+    {
+      "query": "这家医院附近怎么停车",
+      "http": 200,
+      "decision": "{\"kind\":\"parking\"}",
+      "inputTokens": 989,
+      "phase": "parking",
+      "answer": "已确认院区：南京医科大学附属泰州人民医院（太湖路366号）。\n\n1. **泰州市人民医院停车场**\n   地图标注距院区约 82 米 · [驾车导航](https://uri.amap.com/navigation?to=119.93446408%2C32.44004846%2C%E6%B3%B0%E5%B7%9E%E5%B8%82%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n2. **南京医科大学附属泰州人民医院地下停车场**\n   地图标注距院区约 87 米 · [驾车导航](https://uri.amap.com/navigation?to=119.936572%2C32.437634%2C%E5%8D%97%E4%BA%AC%E5%8C%BB%E7%A7%91%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E6%B3%B0%E5%B7%9E%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2%E5%9C%B0%E4%B8%8B%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n3. **南京医科大学附属泰州人民医院地面停车场**\n   地图标注距院区约 91 米 · [驾车导航](https://uri.amap.com/navigation?to=119.935725%2C32.437378%2C%E5%8D%97%E4%BA%AC%E5%8C%BB%E7%A7%91%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E6%B3%B0%E5%B7%9E%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2%E5%9C%B0%E9%9D%A2%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n回复“选第一个”或“选第二个”，可同时获取驾车和停车后步行路线。\n\n实时余位和无障碍可通行性未核验，请以现场为准。"
+    },
+    {
+      "query": "选第一个",
+      "http": 200,
+      "decision": "{\"kind\":\"select\",\"index\":1}",
+      "inputTokens": 940,
+      "phase": "parking",
+      "answer": "已选定 **泰州市人民医院停车场**。\n\n[驾车去停车场](https://uri.amap.com/navigation?to=119.93446408%2C32.44004846%2C%E6%B3%B0%E5%B7%9E%E5%B8%82%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n[停车后步行到院区](https://uri.amap.com/navigation?to=119.935718%2C32.437409%2C%E5%8D%97%E4%BA%AC%E5%8C%BB%E7%A7%91%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E6%B3%B0%E5%B7%9E%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2&mode=walk&src=CareGuide&from=119.93446408%2C32.44004846%2C%E5%81%9C%E8%BD%A6%E5%9C%B0%E7%82%B9)\n\n地图步行路线约 402 米，预计 322 秒。\n\n未核验实时余位、入口可通行性及无障碍状态；院区定位点不能替代真实门诊入口。"
+    },
+    {
+      "query": "恢复刚才的停车路线",
+      "http": 200,
+      "decision": "{\"kind\":\"resume\"}",
+      "inputTokens": 949,
+      "phase": "parking",
+      "answer": "已恢复当前停车任务，未重新查询。\n\n已选定 **泰州市人民医院停车场**。\n\n[驾车去停车场](https://uri.amap.com/navigation?to=119.93446408%2C32.44004846%2C%E6%B3%B0%E5%B7%9E%E5%B8%82%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2%E5%81%9C%E8%BD%A6%E5%9C%BA&mode=car&src=CareGuide)\n\n[停车后步行到院区](https://uri.amap.com/navigation?to=119.935718%2C32.437409%2C%E5%8D%97%E4%BA%AC%E5%8C%BB%E7%A7%91%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E6%B3%B0%E5%B7%9E%E4%BA%BA%E6%B0%91%E5%8C%BB%E9%99%A2&mode=walk&src=CareGuide&from=119.93446408%2C32.44004846%2C%E5%81%9C%E8%BD%A6%E5%9C%B0%E7%82%B9)\n\n地图步行路线约 402 米，预计 322 秒。\n\n未核验实时余位、入口可通行性及无障碍状态；院区定位点不能替代真实门诊入口。"
+    }
+  ]
+}

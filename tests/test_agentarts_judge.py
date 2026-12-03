@@ -101,18 +101,25 @@ def test_gateway_tools_forward_to_backend(monkeypatch):
 
     async def fake_backend(method, path, **kwargs):
         calls.append((method, path, kwargs))
-        return {"candidates": [{"name": "停车场A", "entrance_location": {"longitude": 120.0, "latitude": 32.0}}]}
+        return {'simulation': False, 'hospital': {'hospital_id': 'B0FFLO9TYI', 'name': '测试院区',
+                'address': '测试地址', 'location': {'longitude': 120, 'latitude': 32},
+                'observed_at': '2026-11-28T09:00:00Z'}, 'candidates': [{
+                'parking_id': 'P1', 'name': '停车场A', 'address': '测试地址',
+                'location': {'longitude': 120.001, 'latitude': 32.001},
+                'observed_at': '2026-11-28T09:00:00Z'}]}
 
     monkeypatch.setattr("careguide.agentarts_registration.backend", fake_backend)
     with TestClient(app) as client:
         headers = {"X-CareGuide-Key": "test-key"}
         client.post("/campuses", json={"query": "泰州市人民医院", "city": "泰州"}, headers=headers)
-        client.post("/parking", json={"hospital_id": "B0FFLO9TYI", "radius_m": 1000}, headers=headers)
+        parking_response = client.post("/parking", json={"hospital_id": "B0FFLO9TYI", "radius_m": 1000}, headers=headers)
         client.post("/knowledge-search", json={"query": "挂号流程"}, headers=headers)
     methods = [call[0] for call in calls]
     assert "GET" in methods and "POST" in methods
     parking_call = [call for call in calls if call[1].endswith("/parking")][0]
-    assert "driving_url" in parking_call[2].get("json", {}).get("candidates", [{}])[0] or True  # 组装在端点层
+    import json
+    assert parking_response.status_code == 200
+    assert 'uri.amap.com' in json.loads(parking_response.json()['result'])['candidates'][0]['driving_url']
 
 
 def test_gateway_injects_mini_program_token_into_official_guide(monkeypatch):

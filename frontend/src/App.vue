@@ -551,7 +551,8 @@
               <article v-for="item in mapParking" :key="item.parking_id"
                 :class="{ eligible: selectedParking?.parking_id === item.parking_id }"
                 :data-parking-id="item.parking_id"
-                role="button" tabindex="0" @click="selectParking(item)" @keydown.enter="selectParking(item)">
+                role="button" tabindex="0" @click="selectParking(item)" @keydown.enter="selectParking(item)"
+                @keydown.space.prevent="selectParking(item)">
                 <strong>{{ item.name }}</strong>
                 <span>{{ item.distance_to_hospital_m == null ? '距离未知' : `${item.distance_to_hospital_m} 米` }} · {{ parkingTruthLabels(item).availability }}</span>
                 <small>{{ parkingTruthLabels(item).accessibility }} · {{ item.parking_type || '停车类型未知' }}</small>
@@ -561,7 +562,9 @@
             <div v-if="selectedParking" ref="routeSummary" class="route-summary" tabindex="-1">
               <strong>{{ selectedParking.name }}</strong>
               <a v-if="drivingUrl" :href="drivingUrl" target="_blank" rel="noopener noreferrer">用高德地图驾车去这里 ↗</a>
+              <a v-if="walkingUrl" :href="walkingUrl" target="_blank" rel="noopener noreferrer">停车后步行到院区 ↗</a>
               <span v-if="mapRoute" role="status">停车场到院区的普通步行路线 {{ mapRoute.distance_m }} 米。该路线不代表轮椅可通行。</span>
+              <small>终点{{ selectedHospital?.entrance_location ? '使用地图中的院区入口点' : '使用院区定位点，尚未核验真实门诊入口' }}；实时余位和无障碍通行仍需现场确认。</small>
               <button :disabled="parkingBusy" @click="planSelectedRoute">{{ parkingBusy ? '正在规划步行路线…' : '生成普通步行路线' }}</button>
             </div>
             <div v-if="!mapParking.length && !selectedHospital" class="workspace-empty">先搜索并选择院区，再查看周边真实停车场。</div>
@@ -660,6 +663,7 @@ import { accessToken, setAccessToken } from './lib/auth'
 import { hospitalSelectionEvent, mapHandoff } from './lib/chat-parking'
 import {
   buildParkingToHospitalRoute,
+  buildParkingNavigation,
   parkingTruthLabels,
   requestMapRoute,
   requestParkingReplan,
@@ -857,19 +861,13 @@ const selectedHospital = ref(null)
 const mapParking = ref([])
 const selectedParking = ref(null)
 const routeSummary = ref(null)
-const drivingUrl = computed(() => {
-  const parking = selectedParking.value
-  const point = parking?.entrance_location || parking?.location
-  if (!Number.isFinite(point?.longitude) || !Number.isFinite(point?.latitude)) return ''
-  const params = new URLSearchParams({
-    to: [point.longitude, point.latitude, parking.name].join(','),
-    mode: 'car',
-    src: 'CareGuide',
-  })
-  return `https://uri.amap.com/navigation?${params}`
-})
+const parkingNavigation = computed(() => buildParkingNavigation(selectedHospital.value, selectedParking.value))
+const drivingUrl = computed(() => parkingNavigation.value.drivingUrl)
+const walkingUrl = computed(() => parkingNavigation.value.walkingUrl)
 const mapRoute = ref(null)
 let mapOperationGeneration = 0
+let pendingParkingRoute = null
+let pendingParkingKey = ''
 const parkingForm = reactive({
   maxWalkingDistanceM: 200,
   requiresWheelchairAccess: true,
@@ -993,10 +991,10 @@ async function openChatParkingMap(value, parkingId) {
     mapRoute.value = null
     activeView.value = 'parking'
     if (parkingId) {
-      selectParking(handoff.candidates.find(candidate => candidate.parking_id === parkingId))
+      const routePromise = selectParking(handoff.candidates.find(candidate => candidate.parking_id === parkingId))
       await nextTick()
       routeSummary.value?.focus()
-      await planSelectedRoute()
+      await routePromise
     }
   } catch (error) {
     showToast(error.message)
@@ -1008,11 +1006,14 @@ function mapParkingDistance(candidate) {
   return distance == null ? '距离未知' : `${distance} 米`
 }
 
-function selectParking(parking) {
+async function selectParking(parking) {
+  const key = `${selectedHospital.value?.hospital_id || ''}:${parking?.parking_id || ''}`
+  if (parkingBusy.value && pendingParkingRoute && pendingParkingKey === key) return pendingParkingRoute
   ++mapOperationGeneration
   parkingBusy.value = false
   selectedParking.value = parking
   mapRoute.value = null
+  if (parking && selectedHospital.value) await planSelectedRoute()
 }
 
 function formatMapObservation(value) {
@@ -1026,6 +1027,20 @@ function formatMapObservation(value) {
 
 async function planSelectedRoute() {
   if (!selectedHospital.value || !selectedParking.value) return
+  const key = `${selectedHospital.value.hospital_id}:${selectedParking.value.parking_id}`
+  if (parkingBusy.value && pendingParkingRoute && pendingParkingKey === key) return pendingParkingRoute
+  const routePromise = fetchSelectedRoute()
+  pendingParkingKey = key
+  pendingParkingRoute = routePromise
+  try { await routePromise } finally {
+    if (pendingParkingRoute === routePromise) {
+      pendingParkingRoute = null
+      pendingParkingKey = ''
+    }
+  }
+}
+
+async function fetchSelectedRoute() {
   const generation = ++mapOperationGeneration
   const hospitalId = selectedHospital.value.hospital_id
   const parkingId = selectedParking.value.parking_id

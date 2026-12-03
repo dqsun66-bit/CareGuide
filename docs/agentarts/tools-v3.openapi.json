@@ -1,0 +1,700 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CareGuide 就医与出行工具",
+    "version": "3.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://framing-starch-tartar.ngrok-free.dev"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "pluginKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CareGuide-Key"
+      }
+    }
+  },
+  "paths": {
+    "/registration": {
+      "post": {
+        "summary": "查泰州市人民医院总院区官方挂号资料",
+        "description": "只在用户询问该院区挂号渠道或材料时使用。仅引用 evidence 中有来源的内容；无匹配时说明资料未覆盖。",
+        "operationId": "lookupTaizhouRegistration",
+        "security": [
+          {
+            "pluginKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "question"
+                ],
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "question"
+                  }
+                }
+              },
+              "example": {
+                "question": "泰州市人民医院总院区如何挂号？"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "院区及官方来源",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "院区不明确或超出覆盖范围时，向用户转述的提示"
+                    },
+                    "hospital": {
+                      "type": "string",
+                      "description": "hospital"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "description": "title"
+                          },
+                          "content": {
+                            "type": "string",
+                            "description": "content"
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "url"
+                          }
+                        }
+                      },
+                      "description": "evidence"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/campuses": {
+      "post": {
+        "operationId": "findCampuses",
+        "summary": "查询真实院区，按名称和地址向用户确认目标院区",
+        "description": "查询真实院区，按名称和地址向用户确认目标院区。",
+        "security": [
+          {
+            "pluginKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "description": "本次查询的结构化 JSON 文本，保留来源、模拟标记及未知项"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "description": "query"
+                  },
+                  "city": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1,
+                    "default": "泰州",
+                    "description": "city"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/parking": {
+      "post": {
+        "summary": "Parking",
+        "description": "使用上一步已确认的真实院区 ID 查询周边停车场及驾车入口。未知余位或无障碍信息应保留。",
+        "operationId": "findParking",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "hospital_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,100}$",
+                    "description": "hospital_id"
+                  },
+                  "radius_m": {
+                    "type": "integer",
+                    "maximum": 50000.0,
+                    "minimum": 1.0,
+                    "default": 1000,
+                    "description": "radius_m"
+                  },
+                  "parking_session": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "description": "parking_session"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "hospital_id"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "description": "本次查询的结构化 JSON 文本，保留来源、模拟标记及未知项"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "pluginKey": []
+          }
+        ]
+      }
+    },
+    "/route": {
+      "post": {
+        "operationId": "planMapRoute",
+        "summary": "使用上一步返回的坐标规划路线",
+        "description": "使用上一步返回的坐标规划路线。停车后步行时，起点为停车场、终点为院区。",
+        "security": [
+          {
+            "pluginKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "description": "本次查询的结构化 JSON 文本，保留来源、模拟标记及未知项"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "origin": {
+                    "properties": {
+                      "longitude": {
+                        "type": "number",
+                        "maximum": 136.0,
+                        "minimum": 73.0,
+                        "description": "longitude"
+                      },
+                      "latitude": {
+                        "type": "number",
+                        "maximum": 54.0,
+                        "minimum": 3.0,
+                        "description": "latitude"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "longitude",
+                      "latitude"
+                    ],
+                    "description": "origin"
+                  },
+                  "destination": {
+                    "properties": {
+                      "longitude": {
+                        "type": "number",
+                        "maximum": 136.0,
+                        "minimum": 73.0,
+                        "description": "longitude"
+                      },
+                      "latitude": {
+                        "type": "number",
+                        "maximum": 54.0,
+                        "minimum": 3.0,
+                        "description": "latitude"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "longitude",
+                      "latitude"
+                    ],
+                    "description": "destination"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "walking",
+                      "driving"
+                    ],
+                    "description": "mode"
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "origin",
+                  "destination",
+                  "mode"
+                ]
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/demo-replan": {
+      "post": {
+        "operationId": "simulateParkingReplan",
+        "summary": "在合成停车场演示车位变化后的行程重规划",
+        "description": "在合成停车场演示车位变化后的行程重规划。回答须注明模拟。",
+        "security": [
+          {
+            "pluginKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "description": "本次查询的结构化 JSON 文本，保留来源、模拟标记及未知项"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "parking_lot_id": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "description": "parking_lot_id"
+                  },
+                  "available_spaces": {
+                    "type": "integer",
+                    "minimum": 0.0,
+                    "description": "available_spaces"
+                  },
+                  "max_walking_distance_m": {
+                    "type": "integer",
+                    "maximum": 5000.0,
+                    "minimum": 0.0,
+                    "default": 1000,
+                    "description": "max_walking_distance_m"
+                  },
+                  "requires_wheelchair_access": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "requires_wheelchair_access"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "parking_lot_id",
+                  "available_spaces"
+                ]
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/knowledge-search": {
+      "post": {
+        "operationId": "searchCareGuideKnowledge",
+        "summary": "检索 CareGuide 知识库，使用检索结果及其来源回答",
+        "description": "检索 CareGuide 知识库，使用检索结果及其来源回答。",
+        "security": [
+          {
+            "pluginKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "description": "本次查询的结构化 JSON 文本，保留来源、模拟标记及未知项"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "minLength": 1,
+                    "description": "query"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/judge-start": {
+      "post": {
+        "operationId": "startJudgeDemo",
+        "summary": "创建独立的合成评委会话",
+        "description": "创建独立的合成评委会话。首次体验预约、咨询、审核或评测时调用，保留 session。",
+        "security": [
+          {
+            "pluginKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "description": "本次查询的结构化 JSON 文本，保留来源、模拟标记及未知项"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/judge-operation": {
+      "post": {
+        "operationId": "runJudgeDemo",
+        "summary": "使用当前会话的合成数据",
+        "description": "使用当前会话的合成数据。查询后按真实返回的 ID 操作。confirm 须等待用户明确确认。",
+        "security": [
+          {
+            "pluginKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "description": "本次查询的结构化 JSON 文本，保留来源、模拟标记及未知项"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "session": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 20,
+                    "description": "session"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "overview",
+                      "slots",
+                      "book",
+                      "reschedule",
+                      "cancel",
+                      "confirm",
+                      "reject",
+                      "appointments",
+                      "handoffs",
+                      "handle",
+                      "resolve",
+                      "submissions",
+                      "approve",
+                      "decline",
+                      "publish",
+                      "evaluate"
+                    ],
+                    "description": "operation"
+                  },
+                  "item_id": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "default": "",
+                    "description": "item_id"
+                  },
+                  "slot_id": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "default": "",
+                    "description": "slot_id"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "session",
+                  "operation"
+                ]
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/parking-plan": {
+      "post": {
+        "summary": "Parking Plan",
+        "description": "用户选择停车场后，用保存的候选同时返回驾车链接和停车后步行路线。",
+        "operationId": "selectParkingAndPlan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "parking_session": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "description": "parking_session"
+                  },
+                  "candidate_version": {
+                    "type": "integer",
+                    "minimum": 1.0,
+                    "description": "candidate_version"
+                  },
+                  "parking_id": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "description": "parking_id"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "parking_session",
+                  "candidate_version",
+                  "parking_id"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "description": "本次查询的结构化 JSON 文本，保留来源、模拟标记及未知项"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "pluginKey": []
+          }
+        ]
+      }
+    },
+    "/parking-resume": {
+      "post": {
+        "summary": "Parking Resume",
+        "description": "恢复当前对话的院区、候选版本与已选停车场，不重新执行其他任务。",
+        "operationId": "resumeParkingTask",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "parking_session": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "description": "parking_session"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "parking_session"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "description": "本次查询的结构化 JSON 文本，保留来源、模拟标记及未知项"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "pluginKey": []
+          }
+        ]
+      }
+    }
+  }
+}

@@ -145,3 +145,13 @@ def test_walking_route_requests_polyline_and_never_claims_wheelchair_verificatio
     assert route.steps[0].distance_m == 120
     assert len(route.polyline) == 2
     assert route.wheelchair_verified is False
+
+def test_hospital_candidates_exclude_facilities_and_retain_campuses():
+    from datetime import datetime, timezone
+    from careguide.amap_client import _hospital
+    now = datetime.now(timezone.utc)
+    base = {'id':'H','location':'119.935718,32.437409','address':'太湖路366号'}
+    for name in ['泰州市人民医院停车场','南京医科大学附属泰州人民医院门诊','泰州市人民医院门诊楼','医院住院部','医院东门','泰州市人民医院总院区二期人才公寓A座','南京医科大学附属泰州人民医院手足外科']:
+        assert _hospital(dict(base,name=name),now) is None
+    for name in ['南京医科大学附属泰州人民医院','泰州市人民医院（总院）','泰州市人民医院海陵院区','医院A']:
+        assert _hospital(dict(base,name=name),now) is not None

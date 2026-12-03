@@ -27,3 +27,5 @@ docs/design/fonts/
 # 生成产物（AgentArts 联调记录、Seedance 输出等）
 output/
 seedance_output.*
+# Expiring local tool capabilities and synthetic workflow databases.
+data/agentarts_state/

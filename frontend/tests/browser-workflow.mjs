@@ -15,6 +15,8 @@ const browserPath = process.env.CAREGUIDE_TEST_BROWSER || defaultBrowserPath
 const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'careguide-browser-'))
 const requests = []
 const failures = []
+let releaseMapRoute
+const mapRouteGate = new Promise(resolve => { releaseMapRoute = resolve })
 let releaseFirstStream
 let releaseParkingExpansion
 const parkingExpansionGate = new Promise(resolve => { releaseParkingExpansion = resolve })
@@ -58,6 +60,9 @@ const response = () => ({ conversation_id: 'browser-conversation', request_id: '
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost')
+    if (url.pathname === '/api/test/release-route') {
+      releaseMapRoute(); res.writeHead(204); res.end(); return
+    }
     if (url.pathname === '/api/test/release-stream') {
       releaseFirstStream?.(); res.writeHead(204); res.end(); return
     }
@@ -156,6 +161,7 @@ const server = http.createServer(async (req, res) => {
         res.end(); return
       } else if (url.pathname === '/api/map/routes') {
         assert.deepEqual(body, { origin: mapParkingCandidate.location, destination: mapHospital.location, mode: 'walking' })
+        await mapRouteGate
         result = { simulation: false, route: { distance_m: 230, polyline: [] } }
       } else if (url.pathname === '/api/map/hospitals/search') {
         await oldHospitalSearchGate
@@ -288,7 +294,14 @@ try {
   await evaluate(`document.querySelector('.chat-parking-route').focus()`)
   await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13 })
   await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', windowsVirtualKeyCode: 13 })
+  await until(`document.querySelector('.route-summary button')?.disabled === true`)
+  await evaluate(`document.querySelector('[data-parking-id="P1"]').click(); document.querySelector('[data-parking-id="P1"]').click()`)
+  await pause(80)
+  assert.equal(requests.filter(item => item.path === '/api/map/routes').length, 1,
+    'repeated selection must reuse an in-flight route request')
+  await evaluate(`fetch('/api/test/release-route').then(response => response.status)`)
   await until(`document.querySelector('.route-summary')?.textContent.includes('230 米')`)
+  assert.equal(await evaluate(`new URL(document.querySelectorAll('.route-summary a')[1].href).searchParams.get('mode')`), 'walk')
   assert.equal(await evaluate(`new URL(document.querySelector('.route-summary a').href).searchParams.get('to')`), '119.921,32.461,泰州市人民医院停车场')
   await until(`document.querySelector('.page-parking h1')?.textContent.includes('医院停车与行程规划')`)
   assert.equal(await evaluate(`document.body.textContent.includes('实时车位为未知') && document.body.textContent.includes('无障碍通行尚未核实')`), true)

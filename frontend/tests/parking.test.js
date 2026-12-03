@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 
 import {
   buildParkingToHospitalRoute,
+  buildParkingNavigation,
   parkingTruthLabels,
   requestMapRoute,
   requestParkingReplan,
@@ -120,4 +121,18 @@ test('walking route starts at parking and ends at the hospital entrance', () => 
     destination: hospital.entrance_location,
     mode: 'walking',
   })
+})
+
+test('selected parking exposes driving and parking-to-hospital walking links', () => {
+  const hospital = { name: '医院入口', location: { longitude: 120, latitude: 32 } }
+  const parking = { name: '停车场A & B', location: { longitude: 120.001, latitude: 32.001 } }
+  const links = buildParkingNavigation(hospital, parking)
+  const driving = new URL(links.drivingUrl), walking = new URL(links.walkingUrl)
+  assert.equal(driving.searchParams.get('to'), '120.001,32.001,停车场A & B')
+  assert.equal(walking.searchParams.get('from'), '120.001,32.001,停车场A & B')
+  assert.equal(walking.searchParams.get('to'), '120,32,医院入口')
+  assert.equal(walking.searchParams.get('mode'), 'walk')
+  assert.deepEqual(buildParkingNavigation(null, parking), { drivingUrl: '', walkingUrl: '' })
+  assert.deepEqual(buildParkingNavigation(hospital, { location: { longitude: Infinity, latitude: 32 } }),
+    { drivingUrl: '', walkingUrl: '' })
 })

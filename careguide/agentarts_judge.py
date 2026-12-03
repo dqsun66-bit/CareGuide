@@ -1,6 +1,6 @@
 """Per-session synthetic competition workspace, separate from operational stores."""
 import json
-import secrets
+import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -12,10 +12,11 @@ from pydantic import BaseModel, Field
 from .action_store import ActionStore
 from .appointment_service import AppointmentService
 from .business_store import BusinessStore
-from .hospital_workflow import InMemoryHospitalBackend
 from .corpus import DEFAULT_CORPUS
 from .knowledge_workflow import KnowledgeBundle, KnowledgeWorkflow
 from .parking_demo import DEMO_HOSPITAL_ID, replan_demo
+from .agentarts_state import StateConflict, session_store, state_directory
+from .agentarts_demo_store import DurableDemoHospital
 
 
 class JudgeOperation(BaseModel):
@@ -28,14 +29,41 @@ class JudgeOperation(BaseModel):
 
 
 class JudgeSession:
-    def __init__(self):
-        self.files = TemporaryDirectory(prefix="careguide-judge-")
-        db = Path(self.files.name) / "demo.db"
-        self.hospital = InMemoryHospitalBackend()
+    def __init__(self, db=None, *, restore=False):
+        self.files = TemporaryDirectory(prefix="careguide-judge-") if db is None else None
+        db = Path(self.files.name) / 'demo.db' if db is None else Path(db)
+        if restore:
+            if not db.is_file():
+                raise HTTPException(409, {'code': 'workspace_missing', 'retryable': False,
+                                         'message': '演示状态文件丢失，未创建新预约；请明确重新开始。'})
+            connection = None
+            try:
+                connection = sqlite3.connect(db.as_uri() + '?mode=ro', uri=True)
+                tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                if not {'demo_hospital', 'pending_actions', 'handoffs', 'knowledge', 'demo_seeded'} <= tables:
+                    raise HTTPException(409, {'code': 'workspace_incomplete', 'retryable': False,
+                                             'message': '演示状态不完整，未重新初始化，请核对后重新开始。'})
+            except sqlite3.DatabaseError as exc:
+                raise HTTPException(409, {'code': 'workspace_incomplete', 'retryable': False,
+                                         'message': '演示状态文件损坏，未重新初始化，请核对后重新开始。'}) from exc
+            finally:
+                if connection is not None:
+                    connection.close()
+        db.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self.hospital = DurableDemoHospital(db, restore=restore)
+        except (sqlite3.DatabaseError, ValueError) as exc:
+            raise HTTPException(409, {'code': 'workspace_incomplete', 'retryable': False,
+                                     'message': '演示状态无法恢复，未创建空白预约；请核对后明确重新开始。'}) from exc
         self.booking = AppointmentService(self.hospital, ActionStore(db))
         self.store = BusinessStore(db)
         self.knowledge = KnowledgeWorkflow(self.store)
         self.last_used = monotonic()
+        # Seeding an existing workspace must not recreate already resolved work.
+        with self.store.connect() as connection:
+            seeded = connection.execute("SELECT 1 FROM sqlite_master WHERE name='demo_seeded'").fetchone()
+        if seeded:
+            return
         self.store.create_handoff("demo", "demo", "fixture", "合成场景：家属咨询轮椅到院流程。",
                                   [], [], "routine")
         # Reuse a source-validated public fixture with a demo-only record ID.
@@ -46,6 +74,8 @@ class JudgeSession:
         bundle = KnowledgeBundle.model_validate({"records": [{**record, "id": "judge-demo-guide"}],
                                                  "sources": [source]})
         self.knowledge.submit(bundle, "模拟资料员")
+        with self.store.connect() as connection:
+            connection.execute('CREATE TABLE IF NOT EXISTS demo_seeded (id INTEGER PRIMARY KEY)')
 
     async def run(self, request):
         op, item = request.operation, request.item_id
@@ -92,17 +122,31 @@ def open_session():
             del _sessions[token]
     if len(_sessions) >= 64:
         raise HTTPException(429, "演示会话已满，请稍后再试")
-    token = secrets.token_urlsafe(32)
-    _sessions[token] = JudgeSession()
-    return {"session": token, "simulation": True, "expires_after_idle_minutes": 60}
+    try:
+        state = session_store().create('judge', {}, ttl_seconds=3600)
+    except StateConflict as exc:
+        raise HTTPException(429, '演示会话已满，请稍后再试') from exc
+    token = state['token']
+    _sessions[token] = JudgeSession(state_directory() / 'judge' / (session_store().identity(token) + '.db'))
+    return {"session": token, "simulation": True, "expires_after_idle_minutes": 60,
+            "persistent": True, "notice": "仅合成演示数据；重启后可继续，闲置过期需明确重新开始。"}
 
 
 async def judge_operation(request):
-    session = _sessions.get(request.session)
-    if session is None or monotonic() - session.last_used > 3600:
-        raise HTTPException(404, "演示会话已过期，请重新开始")
+    store = session_store()
+    try:
+        state = store.read(request.session, 'judge')
+        store.update(request.session, 'judge', state['version'], {}, ttl_seconds=3600)
+    except LookupError as exc:
+        raise HTTPException(404, {'code': 'session_expired', 'retryable': False,
+                                 'message': '演示会话不存在或已过期，请明确重新开始；不会自动重做预约。'}) from exc
+    except StateConflict as exc:
+        raise HTTPException(409, '当前会话正在更新，请稍后重试') from exc
+    # Reconstruct from disk on each request, also supporting a different worker.
+    session = JudgeSession(state_directory() / 'judge' / (store.identity(request.session) + '.db'), restore=True)
+    _sessions[request.session] = session
     session.last_used = monotonic()
     try:
-        return {"simulation": True, "data": await session.run(request)}
+        return {"simulation": True, "session": request.session, "data": await session.run(request)}
     except (ValueError, LookupError) as exc:
         raise HTTPException(409, str(exc)) from exc

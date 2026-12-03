@@ -1,8 +1,8 @@
 """Read-only AgentArts demo gateway for the Taizhou main campus."""
 
+import asyncio
 import json
 import os
-import re
 import secrets
 from urllib.parse import urlencode
 
@@ -11,8 +11,14 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
+from .agentarts_destination import campus_notice, city_notice, explicit_city, registration_query
 from .amap_models import RouteRequest
 from .agentarts_judge import JudgeOperation, judge_operation, open_session
+from . import official_registration
+from . import agentarts_parking
+from . import agentarts_turn
+from .agentarts_state import session_store
+from .service_identity import identity
 
 
 app = FastAPI(title="CareGuide 挂号资料查询", docs_url=None, redoc_url=None, openapi_url=None)
@@ -25,47 +31,22 @@ def authenticate(key: str | None = Depends(key_header)):
         raise HTTPException(401, "插件密钥无效")
 
 
+@app.get('/health', dependencies=[Depends(authenticate)])
+async def startup_health():
+    """Authenticated local readiness without running tools or a model."""
+    return {'status': 'ok', 'identity': identity('careguide-agentarts')}
+
+
 class RegistrationQuestion(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     question: str = Field(min_length=1, max_length=200)
 
 
-_CAMPUS = re.compile(r"总院区?|本部|(?:海陵|迎春|东|西|南|北)院(?:区)?|院区|分院")
-_NEGATED_DESTINATION = re.compile(
-    r"(?:不(?:想|打算|准备|是要)?去|不在|不是|不考虑|排除|别去|并非)"
-    r"\s*(?:(?:南京医科大学附属泰州人民医院|泰州市人民医院)的?)?\s*$"
-)
-
-
-def registration_query(question: str) -> str:
-    # Keep excluded destinations out of the ranking query after scope validation.
-    for campus in reversed(list(_CAMPUS.finditer(question))):
-        prefix = _NEGATED_DESTINATION.search(question[:campus.start()])
-        if prefix:
-            question = question[:prefix.start()] + question[campus.end():]
-    return "泰州市人民医院总院区 挂号 " + question
-
-
-def campus_notice(question: str) -> str:
-    positive_main = False
-    excluded_main = False
-    positive_other = False
-    for match in _CAMPUS.finditer(question):
-        negated = bool(_NEGATED_DESTINATION.search(question[:match.start()]))
-        if match.group() in {"总院区", "总院", "本部"}:
-            positive_main |= not negated
-            excluded_main |= negated
-        elif not negated:
-            positive_other = True
-    if positive_other or excluded_main:
-        return "当前工具仅覆盖泰州市人民医院总院区。如需查询其他院区，请通过该院区官方渠道确认。"
-    if not positive_main:
-        return "请先确认您要去的是泰州市人民医院总院区吗？"
-    return ""
-
-
 @app.post("/registration", dependencies=[Depends(authenticate)])
 async def registration(request: RegistrationQuestion):
+    reviewed = official_registration.for_question(request.question)
+    if reviewed:
+        return reviewed
     notice = campus_notice(request.question)
     if notice:
         return {"hospital": "", "evidence": [], "message": notice}
@@ -80,17 +61,20 @@ async def registration(request: RegistrationQuestion):
             "top_k": 3,
         },
     }
+    result = await backend('POST', '/tools/query', json=payload)
     try:
-        async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
-            result = await client.post("http://127.0.0.1:8010/tools/query", json=payload)
-            result.raise_for_status()
-    except httpx.HTTPError as exc:
-        raise HTTPException(502, "挂号资料服务暂时不可用") from exc
-    evidence = [
-        {"title": item["title"], "content": item["content"], "url": item["source"]["url"]}
-        for item in result.json()["evidence"]
-        if item["source"]["tier"] == "hospital_official"
-    ]
+        rows = result["evidence"]
+        if not isinstance(rows, list):
+            raise ValueError("Invalid evidence list")
+        evidence = [
+            {"title": item["title"], "content": item["content"], "url": item["source"]["url"]}
+            for item in rows if item["source"]["tier"] == "hospital_official"
+        ]
+        if any(not all(isinstance(v, str) and v.strip() for v in row.values()) for row in evidence):
+            raise ValueError("Incomplete official evidence")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(502, {"code": "invalid_upstream_response", "retryable": False,
+                                  "message": "挂号资料格式不完整"}) from exc
     for item in evidence:
         if item["url"] == "https://www.jstzhospital.com/gwrk/xwzx/yyxw/content_1772":
             item["content"] += (
@@ -110,6 +94,7 @@ class CampusSearch(BaseModel):
 class ParkingSearch(BaseModel):
     hospital_id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,100}$")
     radius_m: int = Field(default=1000, ge=1, le=50000)
+    parking_session: str | None = Field(default=None, pattern=r'^[A-Za-z0-9_-]{43}$')
 
 
 class DemoReplan(BaseModel):
@@ -128,15 +113,42 @@ class ToolResult(BaseModel):
 
 
 async def backend(method, path, **kwargs):
+    safe_read = method == 'GET' or (method == 'POST' and path in {'/tools/query', '/search', '/map/routes'})
+    attempts = 2 if safe_read else 1
     try:
-        async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
-            response = await client.request(method, "http://127.0.0.1:8010" + path, **kwargs)
-            response.raise_for_status()
-            return response.json()
-    except httpx.HTTPStatusError as exc:
-        raise HTTPException(exc.response.status_code, "本地服务未能处理此查询") from exc
-    except httpx.RequestError as exc:
-        raise HTTPException(502, "本地服务暂时不可用") from exc
+        async with asyncio.timeout(18):
+            async with httpx.AsyncClient(timeout=httpx.Timeout(8, connect=2), trust_env=False) as client:
+                for attempt in range(attempts):
+                    try:
+                        response = await client.request(method, 'http://127.0.0.1:8010' + path, **kwargs)
+                        response.raise_for_status()
+                        return response.json()
+                    except httpx.HTTPStatusError as exc:
+                        retryable = exc.response.status_code in {502, 503, 504}
+                        if retryable and attempt + 1 < attempts:
+                            await asyncio.sleep(0.15)
+                            continue
+                        code = ('upstream_authentication' if exc.response.status_code in {401, 403}
+                                else 'upstream_unavailable' if retryable else 'upstream_rejected')
+                        raise HTTPException(502 if exc.response.status_code in {401, 403} else exc.response.status_code,
+                                            {'code': code, 'retryable': retryable,
+                                             'message': '查询服务鉴权配置异常' if code == 'upstream_authentication'
+                                             else '查询服务未能完成请求'}) from exc
+                    except httpx.RequestError as exc:
+                        if attempt + 1 < attempts:
+                            await asyncio.sleep(0.15)
+                            continue
+                        if isinstance(exc, httpx.TimeoutException):
+                            raise HTTPException(504, {'code': 'upstream_timeout', 'retryable': safe_read,
+                                                      'message': '查询服务响应超时'}) from exc
+                        raise HTTPException(502, {'code': 'upstream_unavailable', 'retryable': True,
+                                                  'message': '查询服务暂时不可用'}) from exc
+                    except ValueError as exc:
+                        raise HTTPException(502, {'code': 'invalid_upstream_response', 'retryable': False,
+                                                  'message': '查询服务返回的数据无效'}) from exc
+    except TimeoutError as exc:
+        raise HTTPException(504, {'code': 'upstream_timeout', 'retryable': safe_read,
+                                 'message': '查询超时，请稍后重试；不会重复执行确认操作'}) from exc
 
 
 def tool_result(data):
@@ -146,21 +158,46 @@ def tool_result(data):
 @app.post("/campuses", dependencies=[Depends(authenticate)], operation_id="findCampuses")
 async def campuses(request: CampusSearch) -> ToolResult:
     """查询真实院区，按名称和地址向用户确认目标院区。"""
+    notice = city_notice(request.query, registration=False)
+    if notice:
+        return tool_result({"hospitals": [], "message": notice + " 确认后请重新查询停车。"})
+    city = explicit_city(request.query) or request.city
     return tool_result(await backend("GET", "/map/hospitals/search",
-                                     params={"q": request.query, "city": request.city}))
+                                     params={"q": request.query, "city": city}))
 
 
 @app.post("/parking", dependencies=[Depends(authenticate)], operation_id="findParking")
 async def parking(request: ParkingSearch) -> ToolResult:
     """使用上一步已确认的真实院区 ID 查询周边停车场及驾车入口。未知余位或无障碍信息应保留。"""
+    previous = None
+    if request.parking_session:
+        try:
+            previous = session_store().read(request.parking_session, 'parking')
+        except LookupError as exc:
+            agentarts_parking.state_error(exc)
     data = await backend("GET", f"/map/hospitals/{request.hospital_id}/parking",
                          params={"radius_m": request.radius_m})
-    for item in data["candidates"]:
-        point = item.get("entrance_location") or item["location"]
-        destination = f"{point['longitude']},{point['latitude']},{item['name']}"
-        item["driving_url"] = "https://uri.amap.com/navigation?" + urlencode(
-            {"to": destination, "mode": "car", "src": "CareGuide"})
-    return tool_result(data)
+    return tool_result(agentarts_parking.save_candidates(
+        data, hospital_id=request.hospital_id, parking_session=request.parking_session, previous=previous))
+
+
+@app.post('/parking-plan', dependencies=[Depends(authenticate)], operation_id='selectParkingAndPlan')
+async def parking_plan(request: agentarts_parking.ParkingPlan) -> ToolResult:
+    """用户选择停车场后，用保存的候选同时返回驾车链接和停车后步行路线。"""
+    return tool_result(await agentarts_parking.plan(request, backend))
+
+
+@app.post('/parking-resume', dependencies=[Depends(authenticate)], operation_id='resumeParkingTask')
+async def parking_resume(request: agentarts_parking.ParkingResume) -> ToolResult:
+    """恢复当前对话的院区、候选版本与已选停车场，不重新执行其他任务。"""
+    return tool_result(agentarts_parking.resume(request.parking_session))
+
+
+@app.post('/workflow-turn', dependencies=[Depends(authenticate)])
+async def workflow_turn(request: agentarts_turn.TurnRequest):
+    async def lookup(question):
+        return await registration(RegistrationQuestion(question=question))
+    return await agentarts_turn.run(request, backend, lookup, present_read_errors=True)
 
 
 @app.post("/route", dependencies=[Depends(authenticate)], operation_id="planMapRoute")

@@ -26,6 +26,7 @@ from careguide.attachment_service import (
 
 from careguide.domain import AgentType, IntentCategory, capabilities, plan
 from careguide.runtime import get_registry, get_chat_runtime
+from careguide.service_identity import identity
 from careguide.tools import MedicalToolRegistry
 from careguide.orchestration.store import VersionConflict, WorkflowExpired
 from careguide.orchestration.budget import BudgetExhausted
@@ -808,6 +809,7 @@ async def health(runtime=Depends(get_chat_runtime)):
                        'active_mode': engine.registry.knowledge.mode,
                        'degraded_reason': None})
     return {'status': 'ok', 'stage': 'medical_chat_runtime',
+            'identity': identity('careguide-backend'),
             'integrations': {'intent_classifier': intent,
                              'knowledge': knowledge, 'retrieval': retrieval,
                              'hospital': hospital,
@@ -819,10 +821,10 @@ async def health(runtime=Depends(get_chat_runtime)):
 async def search_map_hospitals(q: str, city: str = '泰州',
                                amap: AmapClient = Depends(get_amap_client)):
     q, city = q.strip(), city.strip()
-    if not 1 <= len(q) <= 100 or not 1 <= len(city) <= 50:
+    if not 1 <= len(q) <= 100 or len(city) > 50:
         raise HTTPException(422, '搜索词或城市长度无效')
     try:
-        hospitals = await amap.search_hospitals(q, city=city)
+        hospitals = await amap.search_hospitals(q, city=city or None)
     except AmapProviderError as exc:
         raise _map_provider_error(exc) from exc
     return {'hospitals': hospitals, 'simulation': False,

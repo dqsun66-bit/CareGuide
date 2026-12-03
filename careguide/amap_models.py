@@ -1,5 +1,7 @@
 """Strict, source-labelled contracts for Amap location data."""
 
+import re
+
 from datetime import datetime
 from typing import Literal
 
@@ -68,3 +70,10 @@ class MapRoute(BaseModel):
     source_provider: Literal['amap'] = 'amap'
     wheelchair_verified: Literal[False] = False
     observed_at: datetime
+
+
+def is_campus_destination(name: str) -> bool:
+    # Facilities sharing a hospital's name must not become campus choices.
+    return not re.search(r'停车|车库|车场|门诊|急诊|住院部|住院楼|医技楼|'
+                         r'食堂|药房|收费处|挂号处|宿舍|公寓|家属区|教学楼|入口|出口|[东南西北正]门|'
+                         r'医院.*(?:科室?|病区|病房|栋|座|楼|中心)(?:[（(].*[）)])?$', name)
