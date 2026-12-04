@@ -17,8 +17,13 @@ async function configureCurrentTurnWorkflow(gatewayKey) {
   const out = name => ({name, type: 'string', description: '', required: true, source: 'user', reflection: false, value: {type: 'generated'}});
   const code = (id, name, inputs, outputs, code) => ({id, name, type: 'Code', inputs, outputs: outputs.map(out), configs: {code, exec_env: 'local', isDefaultName: false}});
   const start = details.nodes.find(n => n.type === 'Start');
-  const model = {openai: 'maasv2', model_name: 'DeepSeek-V4.1-Flash-1017', model_type: 'LLM',
-    model: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50', model_deployment_id: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50'};
+  const configuredModel = details.nodes.find(n => n.id === 'node_llm')?.configs?.model;
+  const modelId = configuredModel?.model_id || configuredModel?.model || configuredModel?.model_deployment_id;
+  if (!configuredModel?.model_name || !modelId) {
+    throw new Error('Configure a publishable classifier model in AgentArts before applying this workflow.');
+  }
+  // Preserve the configured provider and credential reference when reapplying setup.
+  const model = structuredClone(configuredModel);
   const classifier = {id: 'node_llm', name: '仅识别本轮任务', type: 'LLM',
     inputs: [ref('query', 'node_start', 'query', 'system'), ref('context', 'node_start', 'memory.task_context', 'pre_defined')],
     outputs: [out('raw_output')], configs: {model, temperature: 0, top_p: 1, max_tokens: 1000, frequency_penalty: 0,
@@ -36,7 +41,8 @@ async function configureCurrentTurnWorkflow(gatewayKey) {
     ref('user_id', 'node_start', 'sys.user_id', 'system'), ref('conversation_id', 'node_start', 'sys.conversation_id', 'system'),
     ref('state', 'node_start', 'memory.task_state', 'pre_defined'), ref('decision', 'node_llm', 'raw_output')],
     ['query', 'user_id', 'conversation_id', 'state', 'decision'],
-    `import json\ndef main(args: dict) -> dict:\n    return {k: json.dumps(str(args.get(k) or ''), ensure_ascii=False)[1:-1] for k in ['query', 'user_id', 'conversation_id', 'state', 'decision']}`);
+    // AgentArts JSON request mode escapes substituted string values itself.
+    `def main(args: dict) -> dict:\n    return {k: str(args.get(k) or '') for k in ['query', 'user_id', 'conversation_id', 'state', 'decision']}`);
   const http = structuredClone(details.nodes.find(n => n.type === 'Http'));
   Object.assign(http, {id: 'node_gateway', name: '严格执行当前任务'});
   http.inputs = [{name: 'query', type: 'object', required: true, source: 'pre_defined', schema: [], value: {type: 'nested', default: ''}},
@@ -59,7 +65,9 @@ async function configureCurrentTurnWorkflow(gatewayKey) {
   details.nodes = [start, classifier, prepare, http, parse, assign, end];
   details.edges = details.nodes.slice(1).map((n, i) => ({source: details.nodes[i].id, target: n.id, exception_branch: false}));
   details.layouts = Object.fromEntries(details.nodes.map((n, i) => [n.id, {x: 100 + i * 450, y: 300}]));
-  details.configs.default_model = {id: model.model, model_deployment_id: model.model, model_name: model.model_name, model_type: 'LLM'};
+  details.configs.default_model = {id: modelId, model_deployment_id: model.model_deployment_id || modelId,
+    model_name: model.model_name, model_type: model.model_type || 'LLM',
+    ...(model.auth_id ? {auth_id: model.auth_id} : {})};
   const response = await fetch('/agentarts/v1/studio/workflows/' + id, {method: 'PUT', headers, credentials: 'include', body: JSON.stringify(workflow)});
   if (!response.ok) throw new Error('Draft configuration failed: ' + response.status + ' ' + (await response.text()).slice(0, 500));
   return {status: response.status, nodes: details.nodes.map(n => ({id: n.id, type: n.type})), deployed: false};
