@@ -115,6 +115,52 @@ def _choice_number(query):
     return int(number) if number.isdigit() else '一二三四五六七八九十'.index(number) + 1
 
 
+def _hospital_navigation_request(query):
+    """Recognize explicit navigation only; model indices never authorize a choice."""
+    text = re.sub(r'\s+', '', query).rstrip('。！!？?')
+    prefix = r'(?:请)?(?:帮我|给我)?'
+    choice = re.fullmatch(prefix + rf'导航(?:到|去)?(?P<ordinal>{_ORDINAL})(?:医院|院区)', text)
+    if choice:
+        return _choice_number(choice['ordinal'])
+    if re.fullmatch(prefix + r'(?:导航(?:到|去)?(?:这家医院|该医院|这个院区)?|'
+                    r'(?:这家医院|该医院|这个院区)(?:怎么)?导航)(?:呢|吧)?', text):
+        return 0
+    return None
+
+
+def _navigate_hospital(request, state, number):
+    phase = state.get('phase')
+    selecting = number > 0
+    if selecting:
+        hospitals = state.get('campuses', []) if phase in {'hospital_list', 'campus'} else []
+        if not 1 <= number <= len(hospitals):
+            return _reply(request, state, '请先查询医院，再按当前医院列表中的编号导航；停车场编号不能用来选择医院。')
+        hospital = hospitals[number - 1]
+    elif phase in {'hospital_selected', 'parking'}:
+        if phase == 'parking' and not re.search(r'医院|院区', request.query):
+            return _reply(request, state, '请说明导航到当前医院，还是恢复刚才的停车路线。')
+        hospital = state.get('hospital')
+    else:
+        return _reply(request, state, '请先查询并确认要去的医院；可回复当前医院列表中的“导航第一个医院”。')
+    try:
+        hospital = HospitalPoi.model_validate(hospital).model_dump(mode='json')
+        if not is_campus_destination(hospital['name']):
+            raise ValueError('Not a hospital destination')
+    except (ValueError, TypeError):
+        return _reply(request, state, '当前医院位置资料不完整，请重新查询医院后再导航。')
+    if selecting:
+        _clear_destination(state)
+        _clear_parking(state)
+        state.update(hospital=hospital, phase='hospital_selected')
+    point = hospital.get('entrance_location') or hospital['location']
+    url = agentarts_parking.navigation(point, hospital['name'], mode='car')
+    answer = (f"已确认 **{hospital['name']}**（{hospital['address']}）。\n\n"
+              f"[驾车到医院]({url})\n\n"
+              '导航使用地图标注位置；真实门诊入口和无障碍通行情况未核验，请以院方和现场指引为准。'
+              '\n\n需要先停车，可继续问“这家医院附近怎么停车”。')
+    return _reply(request, state, answer, 'navigation')
+
+
 def _parking_list(data, limit):
     lines = [f"已确认院区：{data['hospital']['name']}（{data['hospital']['address']}）。"]
     for index, item in enumerate(data['candidates'][:limit], 1):
@@ -468,6 +514,9 @@ async def run(request, backend, registration, *, present_read_errors=False, comp
     correction = _read_correction(state, query)
     if correction:
         return _reply(request, state, correction)
+    navigation_number = _hospital_navigation_request(query)
+    if navigation_number is not None:
+        return _navigate_hospital(request, state, navigation_number)
     # A trip constraint must come from the current user's statement, never from an assistant excerpt.
     for clause in re.split(r'[，,。；;！？!?]', query):
         if re.search(r'如果|假如|是否|能否|要不要|需不需要|轮椅吗|不是|并非', clause):
