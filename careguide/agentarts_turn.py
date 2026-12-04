@@ -83,7 +83,8 @@ def _load_state(request):
                 or not isinstance(value['data'], dict)):
             raise ValueError('Wrong context')
         if value['expires'] <= time.time():
-            if re.search(r'重新(?:开始.*(?:演示|模拟)|查询.*停车)', request.query):
+            if (re.search(r'重新(?:开始.*(?:演示|模拟)|查询.*停车)', request.query)
+                    and not re.search(r'不|别|勿|莫|如果|假如|是否|能否|如何|怎么|之前|以后|取消', request.query)):
                 return {}, None  # Only an authentic, same-session expired state may be reset.
             raise ValueError('Expired context')
         return value['data'], value['expires']
@@ -412,6 +413,30 @@ def _requested_limit(query, default):
     return {'一':1, '二':2, '两':2, '三':3}.get(match[1]) or int(match[1])
 
 
+def _read_correction(state, query):
+    """Handle narrow current-turn withdrawals before a classifier can reuse a task."""
+    text = re.sub(r'\s+', '', query).rstrip('。！!')
+    if re.fullmatch(r'(?:请)?(?:(?:不是|不去)(?:这家|这个)(?:医院|院区)?[，,]?'
+                    r'换(?:另一?|一)(?:个|家)(?:医院|院区)?|换(?:另一?|一)(?:个|家)(?:医院|院区))', text):
+        # Keep only the capability for an explicitly requested old-route resume.
+        token = state.get('parking_session')
+        _clear_parking(state)
+        _clear_destination(state)
+        if token:
+            state['parking_session'] = token
+        state['phase'] = 'destination_pending'
+        return '已清除当前医院选择。请提供要换去的医院全名、城市或院区，再说明本次需要查询的事项。'
+    cancel = (re.fullmatch(r'(?:请)?(?:不要|不用|别|不想|不需要)(?:再)?(?:查(?:询)?|给我|提供)?'
+                          r'(?:这家医院的)?(?:挂号(?:资料|入口|链接)?|停车(?:查询|资料|路线|场)?|车位)(?:了)?', text)
+              or re.fullmatch(r'(?:请)?(?:取消|停止|结束)(?:本次|当前|这次)?'
+                              r'(?:挂号|停车|车位)(?:资料)?(?:查询|查找)', text))
+    if cancel:
+        _clear_destination(state)
+        state['phase'] = 'request_cancelled'
+        return '已停止本次资料查询。请说明接下来需要的帮助。'
+    return ''
+
+
 async def _combined_visit(request, query, backend, registration, decision):
     from copy import deepcopy
     original = decode_state(request)
@@ -440,9 +465,12 @@ async def _combined_visit(request, query, backend, registration, decision):
 async def run(request, backend, registration, *, present_read_errors=False, compose_visit=True):
     state = decode_state(request)
     query = request.query
+    correction = _read_correction(state, query)
+    if correction:
+        return _reply(request, state, correction)
     # A trip constraint must come from the current user's statement, never from an assistant excerpt.
     for clause in re.split(r'[，,。；;！？!?]', query):
-        if re.search(r'如果|假如|是否|能否|要不要|需不需要|轮椅吗', clause):
+        if re.search(r'如果|假如|是否|能否|要不要|需不需要|轮椅吗|不是|并非', clause):
             continue
         if re.search(r'(?:不再(?:坐|用|使用|需要)?|不需要(?:坐|使用)?|不用|不坐|不使用)轮椅', clause):
             state['wheelchair_requested'] = False
@@ -499,6 +527,7 @@ async def run(request, backend, registration, *, present_read_errors=False, comp
             'upstream_timeout': '查询服务响应超时，请稍后重新发送本次问题。',
             'upstream_authentication': '查询服务未通过身份验证，请联系演示负责人检查接口凭据。',
             'invalid_upstream_response': '查询服务返回的资料不完整，请稍后再查。',
+            'invalid_parking_response': '院区或停车资料不完整，未更新原有路线，请核对院区后重新查询。',
             'upstream_rejected': '查询服务无法处理本次请求，请核对医院和院区后再查。',
             'session_expired': '这次停车记录已失效。请发送“重新查询＋医院全名＋周边停车场”获取新路线。',
             'state_conflict': '停车候选已变更。请重新查询并按新列表选择停车场。',
@@ -681,7 +710,7 @@ async def _execute(request, state, decision, query, backend, registration):
                 f"{i}. {h['name']}（{h['address']}）" for i, h in enumerate(hospitals[:10], 1))
                 if hospitals else '未查询到匹配院区，请提供准确医院名称和地址。')
     elif kind == 'select':
-        if state.get('phase') in {'registration', 'destination_pending'}:
+        if state.get('phase') in {'registration', 'destination_pending', 'request_cancelled'}:
             return _reply(request, state, '请先查询当前院区停车场，再按新列表选择。也可以明确要求恢复上一次停车路线。')
         number = _choice_number(query)
         if number is None:
@@ -724,15 +753,24 @@ async def _execute(request, state, decision, query, backend, registration):
         state.pop('visit_campus', None)
         state.update(phase='parking', hospital=data['hospital'])
         state.pop('campuses', None)
-        if not data.get('last_plan'):
-            state.pop('selected_index', None)
-            state.pop('selected_name', None)
+        for key in ('selected_index', 'selected_name', 'candidate_version', 'displayed_count', 'parking_ids', 'choices'):
+            state.pop(key, None)
+        answer = '已恢复当前停车任务，未重新查询。'
+        if isinstance(data.get('candidates'), list) and isinstance(data.get('candidate_version'), int):
+            # Rebind only candidates actually redisplayed in this resume, including
+            # after a hospital correction removed all old ordinal references.
+            displayed = data['candidates'][:decision.limit]
             state.update(candidate_version=data['candidate_version'],
-                         displayed_count=min(decision.limit, len(data['candidates'])),
-                         parking_ids=[p['parking_id'] for p in data['candidates'][:decision.limit]],
-                         choices=[{'name': p['name']} for p in data['candidates'][:decision.limit]])
-        answer = ('已恢复当前停车任务，未重新查询。\n\n' + (
-            _route_answer(data['last_plan']) if data.get('last_plan') else _parking_list(data, decision.limit)))
+                         displayed_count=len(displayed), parking_ids=[p['parking_id'] for p in displayed],
+                         choices=[{'name': p['name']} for p in displayed])
+            answer += '\n\n' + _parking_list(data, decision.limit)
+        if data.get('last_plan'):
+            plan = data['last_plan']
+            state['selected_name'] = plan['parking_name']
+            selected_id = data.get('selected_parking_id') or plan.get('parking_id')
+            if selected_id in state.get('parking_ids', []):
+                state['selected_index'] = state['parking_ids'].index(selected_id) + 1
+            answer += '\n\n' + _route_answer(plan)
     elif kind in {'judge_start', 'judge'}:
         if kind == 'judge_start':
             if not re.search('模拟|评委|合成|演示', query):
