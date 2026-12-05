@@ -28,6 +28,7 @@ from careguide.domain import AgentType, IntentCategory, capabilities, plan
 from careguide.runtime import get_registry, get_chat_runtime
 from careguide.service_identity import identity
 from careguide.tools import MedicalToolRegistry
+from careguide.hospital_guide import HospitalGuideLookup, lookup_official_guide
 from careguide.orchestration.store import VersionConflict, WorkflowExpired
 from careguide.orchestration.budget import BudgetExhausted
 from careguide.streaming import emit, progress_events, encode_event
@@ -972,3 +973,12 @@ def query_tool(request: ToolRequest, registry: MedicalToolRegistry = Depends(get
         raise HTTPException(status_code=422, detail=[{'loc': list(error['loc']),
                             'type': error['type'], 'msg': error['msg']}
                             for error in exc.errors()]) from exc
+
+
+@app.post('/hospital-guide')
+def hospital_guide(request: HospitalGuideLookup, registry: MedicalToolRegistry = Depends(get_registry)):
+    try:
+        return lookup_official_guide(request, registry)
+    except (RuntimeError, TimeoutError) as exc:
+        raise HTTPException(502, {'code': 'upstream_unavailable', 'retryable': True,
+                                 'message': '官方知识检索暂不可用，未使用旧资料代替。'}) from exc

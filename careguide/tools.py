@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from careguide.corpus import Corpus, DocumentKind, Record
 from careguide.domain import AgentType, require_tool
+from careguide.hospital_corpus.context import merge_evidence_context
 from careguide.retrieval.knowledge_base import MedicalKnowledgeBase
 
 Text = Annotated[str, Field(min_length=1, max_length=200)]
@@ -249,7 +250,7 @@ class MedicalToolRegistry:
 
     def lookup_hospital_guide(self, args: HospitalGuideArgs, today: date) -> dict:
         if self.hospital_knowledge is not None:
-            return self._lookup_hospital_v2(args)
+            return self._lookup_hospital_v2(args, today)
         records, problem = self._hospital_scope(
             [r for r in self.corpus.records if r.kind == DocumentKind.HOSPITAL_GUIDE],
             args.hospital_id, args.campus)
@@ -260,7 +261,7 @@ class MedicalToolRegistry:
             return self._search(args.query, records, today, args.top_k)
         return self._read(records, today)
 
-    def _lookup_hospital_v2(self, args: HospitalGuideArgs) -> dict:
+    def _lookup_hospital_v2(self, args: HospitalGuideArgs, today: date) -> dict:
         version = self.hospital_knowledge.corpus.manifest.version
         common = {'hospital_corpus_version': version}
         if not args.hospital_id:
@@ -306,20 +307,25 @@ class MedicalToolRegistry:
             campus=campus.campus_id,
             category=categories,
             top_k=min(args.top_k, 5),
+            today=today,
         )
         retrieval = asdict(search.report)
-        evidence = list(search.evidence)
+        evidence = list(merge_evidence_context(search.evidence))
         returned_categories = {
             item['scope']['category'] for item in evidence
         }
         missing_categories = sorted((categories or set()) - returned_categories)
         if not evidence:
+            unavailable = search.report.degraded_reason == 'official_sources_unavailable'
             return result(
-                'not_covered', '当前官方医院资料未覆盖此问题，无法核实。',
+                'source_unavailable' if unavailable else 'not_covered',
+                '资料已超过复核期限或尚未生效，请核对官方来源。' if unavailable
+                else '当前官方医院资料未覆盖此问题，无法核实。',
                 retrieval=retrieval,
                 retrieval_mode=search.report.mode,
                 requested_categories=sorted(categories or ()),
                 missing_categories=missing_categories,
+                context_count=len(evidence),
                 **common,
             )
         return result(
@@ -329,5 +335,6 @@ class MedicalToolRegistry:
             retrieval_mode=search.report.mode,
             requested_categories=sorted(categories or ()),
             missing_categories=missing_categories,
+            context_count=len(evidence),
             **common,
         )

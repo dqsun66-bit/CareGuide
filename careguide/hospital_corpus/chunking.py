@@ -1,11 +1,15 @@
-"""Heading-aware, scope-preserving chunking without model calls."""
+"""Heading-aware chunks expressed as exact normalized-source character ranges."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 import re
 from typing import Iterable
 
 from .normalize import normalize_text
+
+CHUNK_POLICY_VERSION = "heading-char-v2"
+LIST_ITEM = re.compile(r"^(?:\d+[.、]|[一二三四五六七八九十]+[、.]|[-•])\s*")
 
 
 @dataclass(frozen=True)
@@ -13,6 +17,9 @@ class Section:
     scope_id: str
     heading: str
     content: str
+    document_id: str = ""
+    source_revision: str = ""
+    source_start: int = 0
 
 
 @dataclass(frozen=True)
@@ -21,85 +28,56 @@ class Chunk:
     heading: str
     content: str
     ordinal: int
+    start: int
+    end: int
+    document_id: str = ""
+    source_revision: str = ""
+    policy_version: str = CHUNK_POLICY_VERSION
 
 
-@dataclass(frozen=True)
-class _Block:
-    content: str
-    is_list: bool
-
-
-LIST_ITEM = re.compile(r"^(?:\d+[.、]|[一二三四五六七八九十]+[、.]|[-•])\s*")
-
-
-def _coerce_section(value: Section | tuple[str, str]) -> Section:
-    if isinstance(value, Section):
-        return value
-    heading, content = value
-    return Section("", heading, content)
-
-
-def _semantic_blocks(content: str) -> list[_Block]:
-    lines = normalize_text(content).split("\n")
-    blocks: list[_Block] = []
-    list_buffer: list[str] = []
-    for line in lines:
-        if not line:
-            if list_buffer:
-                blocks.append(_Block("\n".join(list_buffer), True))
-                list_buffer = []
-            continue
-        if LIST_ITEM.match(line):
-            list_buffer.append(line)
-            continue
-        if list_buffer:
-            blocks.append(_Block("\n".join(list_buffer), True))
-            list_buffer = []
-        blocks.append(_Block(line, False))
-    if list_buffer:
-        blocks.append(_Block("\n".join(list_buffer), True))
+def _blocks(text: str) -> list[tuple[int, int, bool]]:
+    blocks: list[tuple[int, int, bool]] = []
+    cursor = 0
+    for line in text.split("\n"):
+        end = cursor + len(line)
+        if line:
+            is_list = bool(LIST_ITEM.match(line))
+            if is_list and blocks and blocks[-1][2] and blocks[-1][1] + 1 == cursor:
+                blocks[-1] = (blocks[-1][0], end, True)
+            else:
+                blocks.append((cursor, end, is_list))
+        cursor = end + 1
     return blocks
 
 
-def _split_long_block(block: str, target_max: int, overlap: int) -> list[str]:
-    if len(block) <= target_max:
-        return [block]
-    chunks: list[str] = []
-    start = 0
-    while start < len(block):
-        hard_end = min(start + target_max, len(block))
-        end = hard_end
-        if hard_end < len(block):
-            minimum_end = start + max(1, target_max // 2)
-            boundaries = [block.rfind(mark, minimum_end, hard_end) for mark in "。！？；\n"]
-            boundary = max(boundaries)
-            if boundary >= minimum_end:
-                end = boundary + 1
-        chunks.append(block[start:end])
-        if end == len(block):
+def _windows(text: str, start: int, end: int, maximum: int, overlap: int):
+    while start < end:
+        cut = min(start + maximum, end)
+        if cut < end:
+            minimum = start + max(1, maximum // 2)
+            boundary = max(text.rfind(mark, minimum, cut) for mark in "。！？；\n")
+            if boundary >= minimum:
+                cut = boundary + 1
+        yield start, cut
+        if cut == end:
             break
-        next_start = end - overlap if overlap else end
-        start = max(start + 1, next_start)
-    return chunks
+        start = max(start + 1, cut - overlap)
 
 
-def _split_list_block(block: str, target_max: int) -> list[str]:
-    """Split a list only between complete items; an oversized item stays intact."""
-    chunks: list[str] = []
-    current = ""
-    for item in block.split("\n"):
-        candidate = f"{current}\n{item}" if current else item
-        if current and len(candidate) > target_max:
-            chunks.append(current)
-            current = item
-        else:
-            current = candidate
-        if len(current) > target_max:
-            chunks.append(current)
-            current = ""
-    if current:
-        chunks.append(current)
-    return chunks
+def _list_windows(text: str, start: int, end: int, maximum: int):
+    current = start
+    item_start = start
+    for line in text[start:end].split("\n"):
+        item_end = item_start + len(line)
+        if item_start > current and item_end - current > maximum:
+            yield current, item_start - 1
+            current = item_start
+        if item_end - current > maximum:
+            yield current, item_end
+            current = item_end + 1
+        item_start = item_end + 1
+    if current < end:
+        yield current, end
 
 
 def chunk_sections(
@@ -114,42 +92,64 @@ def chunk_sections(
         raise ValueError("Invalid chunk size bounds")
     if overlap < 0 or overlap >= target_max:
         raise ValueError("Overlap must be smaller than target_max")
-    sections = tuple(_coerce_section(raw) for raw in values)
-    scoped = {section.scope_id for section in sections}
-    if len(scoped) > 1:
+    sections = tuple(
+        raw if isinstance(raw, Section) else Section("", *raw) for raw in values
+    )
+    if len({section.scope_id for section in sections}) > 1:
         raise ValueError("Input batch contains mixed scopes")
     output: list[Chunk] = []
     for section in sections:
         if expected_scope is not None and section.scope_id != expected_scope:
             raise ValueError("Section scope does not match expected scope")
-        heading = normalize_text(section.heading)
-        blocks = _semantic_blocks(section.content)
-        section_chunks: list[str] = []
-        current = ""
-        for block in blocks:
-            if len(block.content) > target_max:
+        if section.source_start < 0:
+            raise ValueError("Invalid source start")
+        text = normalize_text(section.content)
+        intervals: list[tuple[int, int]] = []
+        current: tuple[int, int] | None = None
+        overlap_floor = 0
+        for start, end, is_list in _blocks(text):
+            if is_list:
+                overlap_floor = end + 1
+            if end - start > target_max:
                 if current:
-                    section_chunks.append(current)
-                    current = ""
-                if block.is_list:
-                    section_chunks.extend(_split_list_block(block.content, target_max))
-                else:
-                    section_chunks.extend(_split_long_block(block.content, target_max, overlap))
-                continue
-            separator = "\n" if current else ""
-            if current and len(current) + len(separator) + len(block.content) > target_max:
-                section_chunks.append(current)
-                prefix = "" if block.is_list else (current[-overlap:] if overlap else "")
-                current = f"{prefix}\n{block.content}" if prefix else block.content
-                if len(current) > target_max:
-                    split = _split_long_block(current, target_max, overlap)
-                    section_chunks.extend(split[:-1])
-                    current = split[-1]
+                    intervals.append(current)
+                    current = None
+                splitter = (
+                    _list_windows(text, start, end, target_max)
+                    if is_list
+                    else _windows(text, start, end, target_max, overlap)
+                )
+                intervals.extend(splitter)
+            elif current and end - current[0] > target_max:
+                intervals.append(current)
+                prefix = (
+                    max(current[0], current[1] - overlap, overlap_floor)
+                    if overlap and not is_list
+                    else start
+                )
+                if prefix >= current[1]:
+                    prefix = start
+                pieces = list(_windows(text, prefix, end, target_max, overlap))
+                intervals.extend(pieces[:-1])
+                current = pieces[-1]
             else:
-                current = f"{current}{separator}{block.content}"
+                current = (current[0], end) if current else (start, end)
         if current:
-            section_chunks.append(current)
-        for content in section_chunks:
-            if content:
-                output.append(Chunk(section.scope_id, heading, content, len(output)))
+            intervals.append(current)
+        revision = (
+            section.source_revision or hashlib.sha256(text.encode("utf-8")).hexdigest()
+        )
+        for start, end in intervals:
+            output.append(
+                Chunk(
+                    section.scope_id,
+                    normalize_text(section.heading),
+                    text[start:end],
+                    len(output),
+                    section.source_start + start,
+                    section.source_start + end,
+                    section.document_id,
+                    revision,
+                )
+            )
     return tuple(output)

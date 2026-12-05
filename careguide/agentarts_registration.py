@@ -113,7 +113,7 @@ class ToolResult(BaseModel):
 
 
 async def backend(method, path, **kwargs):
-    safe_read = method == 'GET' or (method == 'POST' and path in {'/tools/query', '/search', '/map/routes'})
+    safe_read = method == 'GET' or (method == 'POST' and path in {'/tools/query', '/search', '/map/routes', '/hospital-guide'})
     attempts = 2 if safe_read else 1
     try:
         async with asyncio.timeout(18):
@@ -197,7 +197,12 @@ async def parking_resume(request: agentarts_parking.ParkingResume) -> ToolResult
 async def workflow_turn(request: agentarts_turn.TurnRequest):
     async def lookup(question):
         return await registration(RegistrationQuestion(question=question))
-    return await agentarts_turn.run(request, backend, lookup, present_read_errors=True)
+    async def guide(target, question):
+        target = target or {}
+        return await backend('POST', '/hospital-guide', json={
+            'query': question, 'hospital_name': target.get('name', ''),
+            'address': target.get('address', ''), 'city': target.get('city_name') or ''})
+    return await agentarts_turn.run(request, backend, lookup, present_read_errors=True, hospital_guide=guide)
 
 
 @app.post("/route", dependencies=[Depends(authenticate)], operation_id="planMapRoute")

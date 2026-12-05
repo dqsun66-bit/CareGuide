@@ -14,7 +14,7 @@ import tempfile
 from typing import Iterable, Mapping, Sequence
 from urllib.parse import urlparse
 
-from .dedup import duplicate_groups
+from .dedup import duplicate_groups, policy_conflicts
 from .models import (
     CorpusManifest,
     Category,
@@ -27,6 +27,7 @@ from .models import (
 )
 from .normalize import canonical_url
 from .normalize import normalize_text
+from .source_text import normalize_source_snapshot
 
 
 DATA_FILES = ("hospitals.json", "sources.json", "records.json", "verification.json")
@@ -198,10 +199,30 @@ class HospitalCorpus:
     def record(self, document_id: str) -> KnowledgeRecord:
         return self._records[document_id]
 
+    def source(self, source_id: str) -> Source:
+        return self._sources[source_id]
+
+    def record_is_current(self, record: KnowledgeRecord, *, today: date) -> bool:
+        """Check every required source at request time without invalidating other scopes."""
+        if (record.review_status != ReviewStatus.VERIFIED_OFFICIAL
+                or (record.published_at is not None and record.published_at > today)):
+            return False
+        for source_id in (record.source_id, *record.supporting_source_ids):
+            source = self._sources.get(source_id)
+            if (source is None
+                    or source.review_status != ReviewStatus.VERIFIED_OFFICIAL
+                    or source.valid_until < today
+                    or (source.published_at is not None and source.published_at > today)):
+                return False
+        return True
+
     def validate(self, *, today: date) -> ValidationReport:
         errors: list[str] = []
         warnings: list[str] = []
         expired: list[str] = []
+        provenance_sources = {record.source_id for record in self.records
+                              if record.provenance is not None}
+        normalized_sources: dict[str, str] = {}
         conflicts = sorted(
             entry.verification_id for entry in self.verification
             if entry.status == ReviewStatus.CONFLICT
@@ -251,8 +272,17 @@ class HospitalCorpus:
                 errors.append(f"source {source.source_id}: {snapshot_error}")
             elif snapshot is None or not snapshot.is_file():
                 errors.append(f"source {source.source_id}: missing snapshot")
-            elif _hash_file(snapshot) != source.retrieved_sha256:
-                errors.append(f"source {source.source_id}: snapshot hash mismatch")
+            else:
+                raw_snapshot = snapshot.read_bytes()
+                if hashlib.sha256(raw_snapshot).hexdigest() != source.retrieved_sha256:
+                    errors.append(f"source {source.source_id}: snapshot hash mismatch")
+                elif source.source_id in provenance_sources:
+                    try:
+                        normalized_sources[source.source_id] = normalize_source_snapshot(
+                            raw_snapshot, source
+                        )[0]
+                    except ValueError:
+                        errors.append(f"source {source.source_id}: snapshot normalization failed")
         for record in self.records:
             source = self._sources.get(record.source_id)
             if source is None:
@@ -265,6 +295,23 @@ class HospitalCorpus:
                 errors.append(f"record {record.document_id}: campus belongs to another hospital")
             if source.hospital_id != record.hospital_id:
                 errors.append(f"record {record.document_id}: source hospital mismatch")
+            if record.provenance is not None:
+                if record.provenance.source_revision != source.retrieved_sha256:
+                    errors.append(f"record {record.document_id}: provenance source revision mismatch")
+                expected_scope = "|".join((record.hospital_id, record.campus_id, record.category.value))
+                if record.provenance.scope_id != expected_scope:
+                    errors.append(f"record {record.document_id}: provenance scope mismatch")
+                normalized = normalized_sources.get(record.source_id)
+                if normalized is None:
+                    errors.append(f"record {record.document_id}: provenance normalized source unavailable")
+                else:
+                    provenance = record.provenance
+                    normalized_hash = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+                    if provenance.normalized_sha256 != normalized_hash:
+                        errors.append(f"record {record.document_id}: provenance normalized hash mismatch")
+                    if (provenance.end > len(normalized)
+                            or normalized[provenance.start:provenance.end] != record.content):
+                        errors.append(f"record {record.document_id}: provenance source slice mismatch")
             if source.campus_id and source.campus_id != record.campus_id:
                 errors.append(f"record {record.document_id}: source campus mismatch")
             if canonical_url(source.url) != canonical_url(record.source_url):
@@ -324,11 +371,14 @@ class HospitalCorpus:
             expected_hash = hashlib.sha256(normalize_text(record.content).encode("utf-8")).hexdigest()
             if record.content_hash != expected_hash:
                 errors.append(f"record {record.document_id}: content hash mismatch")
-        duplicates = duplicate_groups(
-            ((record.document_id, record.content) for record in self.records), threshold=0.95
-        )
+        scopes = {record.document_id: (record.hospital_id, record.campus_id, record.category)
+                  for record in self.records}
+        rows = [(record.document_id, record.content) for record in self.records]
+        duplicates = duplicate_groups(rows, threshold=0.95, scopes=scopes)
         if duplicates:
             errors.append("record contents contain duplicate groups")
+        for left_id, right_id in policy_conflicts(rows, scopes=scopes):
+            errors.append(f"records {left_id}, {right_id}: policy conflict requires review")
         return ValidationReport(
             errors=tuple(sorted(set(errors))),
             warnings=tuple(sorted(set(warnings))),
@@ -341,8 +391,11 @@ class HospitalCorpus:
 def _json_value(value) -> object:
     if hasattr(value, "model_dump"):
         payload = value.model_dump(mode="json")
-        if isinstance(value, KnowledgeRecord) and not value.supporting_source_ids:
-            payload.pop("supporting_source_ids", None)
+        if isinstance(value, KnowledgeRecord):
+            if not value.supporting_source_ids:
+                payload.pop("supporting_source_ids", None)
+            if value.provenance is None:
+                payload.pop("provenance", None)
         return payload
     return value
 

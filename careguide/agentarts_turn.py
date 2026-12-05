@@ -405,7 +405,7 @@ def _implicit_registration(query):
 
 
 def _registration_target(state,query):
-    if not _implicit_registration(query):
+    if not (_implicit_registration(query) or _guide_reference(query)):
         return None
     if state.get('visit_campus') == MAIN_CAMPUS:
         return {'name':MAIN_CAMPUS,'address':'太湖路366号'}
@@ -425,6 +425,14 @@ def _registration_target(state,query):
             and hospital['name'] in recent[-2].get('assistant','')):
         return hospital
     return None
+
+
+def _guide_reference(query):
+    if not _HOSPITAL_REFERENCE.search(query):
+        return False
+    remainder = _HOSPITAL_REFERENCE.sub('', query)
+    return (bool(re.search(r'挂号|预约|材料|证件|携带|带什么|取号|退号|报告查询', remainder))
+            and not re.search(r'医院|院区|路|街|巷|大道|地址|门牌|不是|不去|不要|不用|不需要|不想|取消查询|如果|假如|模拟|合成', remainder))
 
 
 def _registration_answer(result):
@@ -483,13 +491,17 @@ def _read_correction(state, query):
     return ''
 
 
-async def _combined_visit(request, query, backend, registration, decision):
+async def _combined_visit(request, query, backend, registration, decision, hospital_guide=None):
     from copy import deepcopy
     original = decode_state(request)
     first_request = request.model_copy(update={'query':query, 'decision': Decision(kind='registration').model_dump_json()})
-    first = await run(first_request, backend, registration, present_read_errors=True, compose_visit=False)
+    first = await run(first_request, backend, registration, present_read_errors=True, compose_visit=False,
+                      hospital_guide=hospital_guide)
     state = decode_state(request.model_copy(update={'state':first['state']}))
-    if campus_notice(query) and not official_registration.for_question(query):
+    recent = state.get('dialogue', {}).get('recent', [])
+    if recent and recent[-1].get('task') == 'read_failed' and state.get('visit_campus') != MAIN_CAMPUS:
+        return first
+    if not state.get('registration_hospital') and campus_notice(query) and not official_registration.for_question(query):
         return first
     # An explicit destination stays valid even when its registration guide is unavailable.
     if not state.get('registration_hospital'):
@@ -498,7 +510,8 @@ async def _combined_visit(request, query, backend, registration, decision):
         'query':'这家医院附近怎么停车',
         'decision':Decision(kind='parking',limit=_requested_limit(query,decision.limit)).model_dump_json(),
         'state':encode_state(request,state)})
-    second = await run(second_request,backend,registration,present_read_errors=True,compose_visit=False)
+    second = await run(second_request,backend,registration,present_read_errors=True,compose_visit=False,
+                       hospital_guide=hospital_guide)
     state = decode_state(request.model_copy(update={'state':second['state']}))
     if 'dialogue' in original:
         state['dialogue'] = deepcopy(original['dialogue'])
@@ -508,7 +521,7 @@ async def _combined_visit(request, query, backend, registration, decision):
     return _reply(request,state,answer,'visit')
 
 
-async def run(request, backend, registration, *, present_read_errors=False, compose_visit=True):
+async def run(request, backend, registration, *, present_read_errors=False, compose_visit=True, hospital_guide=None):
     state = decode_state(request)
     query = request.query
     correction = _read_correction(state, query)
@@ -535,7 +548,7 @@ async def run(request, backend, registration, *, present_read_errors=False, comp
         query, decision, message = followup
         if message:
             return _reply(request, state, message, 'clarify')
-    elif _implicit_registration(query) and (not state.get('judge_session') or re.search(r'链接|入口|网址',query)):
+    elif (_implicit_registration(query) or _guide_reference(query)) and (not state.get('judge_session') or re.search(r'链接|入口|网址',query)):
         decision = Decision(kind='registration')
     elif lookup_query:
         decision = Decision(kind='hospital',hospital_query=lookup_query,city='')
@@ -560,9 +573,9 @@ async def run(request, backend, registration, *, present_read_errors=False, comp
             return _reply(request, state, '这次未能识别要办的事项。请写明医院和要查询的内容，例如“泰州市人民医院总院区怎么用手机挂号”。')
     kind = decision.kind
     if compose_visit and _combined_request(query):
-        return await _combined_visit(request,query,backend,registration,decision)
+        return await _combined_visit(request,query,backend,registration,decision,hospital_guide)
     try:
-        return await _execute(request, state, decision, query, backend, registration)
+        return await _execute(request, state, decision, query, backend, registration, hospital_guide)
     except HTTPException as exc:
         if kind not in {'hospital', 'registration', 'parking', 'select', 'resume'}:
             raise
@@ -599,7 +612,11 @@ def _read_failure(request, query, working_state, kind, answer):
     if kind == 'registration' and re.search('挂号|预约|就诊|材料|取号', query) and not campus_notice(query):
         # A failed lookup cannot undo the user's explicit choice of hospital.
         # Keep the old route available only through an explicit resume.
+        previous.pop('registration_hospital', None)
         previous.update(visit_campus=MAIN_CAMPUS, phase='registration')
+    elif kind == 'registration' and not _implicit_registration(query) and re.search(r'医院|院区', query):
+        previous.pop('registration_hospital', None)
+        previous.update(visit_campus='', phase='destination_pending')
     return _reply(request, previous, answer, 'read_failed', expires=expires)
 
 
@@ -609,11 +626,31 @@ def _clear_parking(state):
         state.pop(key, None)
 
 
-async def _execute(request, state, decision, query, backend, registration):
+async def _execute(request, state, decision, query, backend, registration, hospital_guide=None):
     kind = decision.kind
     decision = decision.model_copy(update={'limit':_requested_limit(query,decision.limit)})
     if kind == 'registration':
         target=_registration_target(state,query)
+        if hospital_guide is not None:
+            reviewed = await hospital_guide(target, query)
+            if not isinstance(reviewed, dict) or reviewed.get('status') not in {
+                    'found', 'not_covered', 'needs_clarification', 'source_unavailable'}:
+                raise HTTPException(502, {'code': 'invalid_upstream_response'})
+            if reviewed.get('reason') == 'hospital_not_covered' and target is None and _HOSPITAL_REFERENCE.search(query):
+                state.pop('registration_hospital', None)
+                state.update(phase='destination_pending', visit_campus='')
+                return _reply(request, state, '本轮医院或地址尚未确认，请提供医院全名和完整院区地址，核对后再查询。', 'clarify')
+            if reviewed.get('reason') != 'hospital_not_covered':
+                if reviewed['status'] == 'found' and reviewed.get('evidence') and reviewed.get('target'):
+                    _clear_destination(state)
+                    state.update(phase='registration', visit_campus='', registration_hospital=reviewed['target'])
+                    answer = _knowledge_answer({'success': True, 'results': reviewed['evidence']})
+                    return _reply(request, state, answer, 'registration')
+                if target is None:
+                    state.pop('registration_hospital', None)
+                    state.update(phase='destination_pending', visit_campus='')
+                return _reply(request, state, reviewed.get('message') or '当前院区没有可用的官方资料，请补充医院和院区。',
+                              'registration')
         if target:
             _clear_destination(state)
             reviewed=official_registration.for_hospital(target)

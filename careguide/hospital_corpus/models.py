@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+import hashlib
 from enum import Enum
 import ipaddress
 from pathlib import PurePosixPath
@@ -140,7 +141,9 @@ class Hospital(StrictModel):
         campus_ids = [campus.campus_id for campus in self.campuses]
         if len(set(campus_ids)) != len(campus_ids):
             raise ValueError("Duplicate campus identities")
-        if any(not identity.startswith(f"{self.hospital_id}_") for identity in campus_ids):
+        if any(
+            not identity.startswith(f"{self.hospital_id}_") for identity in campus_ids
+        ):
             raise ValueError("Campus does not belong to hospital")
         return self
 
@@ -177,8 +180,15 @@ class Source(StrictModel):
         if "\\" in value:
             raise ValueError("Snapshot path must be a portable relative path")
         path = PurePosixPath(value)
-        if path.is_absolute() or ".." in path.parts or not path.parts or path.parts[0] != "snapshots":
-            raise ValueError("Snapshot path must be a portable relative path under snapshots")
+        if (
+            path.is_absolute()
+            or ".." in path.parts
+            or not path.parts
+            or path.parts[0] != "snapshots"
+        ):
+            raise ValueError(
+                "Snapshot path must be a portable relative path under snapshots"
+            )
         return value
 
     @model_validator(mode="after")
@@ -189,7 +199,10 @@ class Source(StrictModel):
             raise ValueError("Source publication is later than collection")
         if self.campus_id and not self.campus_id.startswith(f"{self.hospital_id}_"):
             raise ValueError("Campus does not belong to hospital")
-        if self.review_status == ReviewStatus.VERIFIED_OFFICIAL and self.reviewed_at is None:
+        if (
+            self.review_status == ReviewStatus.VERIFIED_OFFICIAL
+            and self.reviewed_at is None
+        ):
             raise ValueError("verified_official source requires reviewed_at")
         if self.reviewed_at is not None and self.reviewed_at < self.collected_at:
             raise ValueError("reviewed_at cannot predate collection")
@@ -202,6 +215,25 @@ class Source(StrictModel):
                 raise ValueError(
                     "indexed_excerpt source cannot claim a direct HTTP 200 response"
                 )
+        return self
+
+
+class RecordProvenance(StrictModel):
+    """Coordinates refer to normalized source text, never an old summary."""
+
+    document_id: str = Field(min_length=1)
+    source_revision: str = Field(pattern=r"^[a-f0-9]{64}$")
+    normalized_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+    heading: str
+    policy_version: str = Field(min_length=1)
+    scope_id: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_interval(self):
+        if self.end <= self.start:
+            raise ValueError("Invalid provenance interval")
         return self
 
 
@@ -223,6 +255,7 @@ class KnowledgeRecord(StrictModel):
     review_status: ReviewStatus
     content_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
     language: Literal["zh-CN"] = "zh-CN"
+    provenance: RecordProvenance | None = None
 
     @field_validator("source_url")
     @classmethod
@@ -237,7 +270,10 @@ class KnowledgeRecord(StrictModel):
             raise ValueError("Campus does not belong to hospital")
         if self.published_at and self.published_at > self.collected_at.date():
             raise ValueError("Record publication is later than collection")
-        if self.review_status != ReviewStatus.VERIFIED_OFFICIAL or self.reviewed_at is None:
+        if (
+            self.review_status != ReviewStatus.VERIFIED_OFFICIAL
+            or self.reviewed_at is None
+        ):
             raise ValueError("Published records require verified_official review")
         if self.reviewed_at < self.collected_at:
             raise ValueError("reviewed_at cannot predate collection")
@@ -245,6 +281,20 @@ class KnowledgeRecord(StrictModel):
             raise ValueError("primary source cannot be repeated as a supporting source")
         if len(set(self.supporting_source_ids)) != len(self.supporting_source_ids):
             raise ValueError("duplicate supporting source")
+        if self.provenance is not None:
+            from .normalize import normalize_text
+
+            if self.provenance.scope_id != "|".join(
+                (self.hospital_id, self.campus_id, self.category.value)
+            ):
+                raise ValueError("Provenance scope mismatch")
+            if self.provenance.end - self.provenance.start != len(self.content):
+                raise ValueError("Provenance interval length mismatch")
+            if (
+                hashlib.sha256(normalize_text(self.content).encode("utf-8")).hexdigest()
+                != self.content_hash
+            ):
+                raise ValueError("Provenance content hash mismatch")
         return self
 
 
@@ -259,7 +309,10 @@ class VerificationEntry(StrictModel):
     @model_validator(mode="after")
     def validate_decision(self):
         _require_aware(self.reviewed_at, "reviewed_at")
-        if self.status in {ReviewStatus.CONFLICT, ReviewStatus.EXPIRED} and not self.decision:
+        if (
+            self.status in {ReviewStatus.CONFLICT, ReviewStatus.EXPIRED}
+            and not self.decision
+        ):
             raise ValueError("Resolved verification status requires a decision")
         return self
 
@@ -277,11 +330,18 @@ class CorpusManifest(StrictModel):
     @model_validator(mode="after")
     def validate_manifest(self):
         _require_aware(self.built_at, "built_at")
-        expected = {"hospitals.json", "sources.json", "records.json", "verification.json"}
+        expected = {
+            "hospitals.json",
+            "sources.json",
+            "records.json",
+            "verification.json",
+        }
         if set(self.files) != expected:
             raise ValueError("Manifest files must match the corpus contract")
-        if any(len(value) != 64 or any(char not in "0123456789abcdef" for char in value)
-               for value in self.files.values()):
+        if any(
+            len(value) != 64 or any(char not in "0123456789abcdef" for char in value)
+            for value in self.files.values()
+        ):
             raise ValueError("Manifest file hashes must be lowercase SHA-256")
         object.__setattr__(self, "files", MappingProxyType(dict(self.files)))
         return self

@@ -1,7 +1,7 @@
 """Scope-first hybrid retrieval for the verified Jiangsu hospital corpus."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 from dataclasses import dataclass
 import hashlib
 from typing import Any
@@ -90,7 +90,7 @@ def hospital_evidence(
     record: KnowledgeRecord,
 ) -> dict:
     hospital, campus = _scope(corpus, record)
-    return {
+    evidence = {
         "id": record.document_id,
         "title": record.title,
         "content": record.content,
@@ -113,8 +113,12 @@ def hospital_evidence(
                 record.reviewed_at.isoformat() if record.reviewed_at else None
             ),
             "review_status": record.review_status.value,
+            "valid_until": corpus.source(record.source_id).valid_until.isoformat(),
         },
     }
+    if record.provenance is not None:
+        evidence["provenance"] = record.provenance.model_dump(mode="json")
+    return evidence
 
 
 def index_hospital_collection(
@@ -282,7 +286,9 @@ class HospitalKnowledgeBase:
         campus: str | None = None,
         category: Category | str | set[Category | str] | None = None,
         top_k: int = 5,
+        today: date | None = None,
     ) -> HospitalRetrievalResult:
+        today = today or datetime.now(timezone.utc).date()
         if not str(query).strip():
             raise ValueError("Hospital retrieval query cannot be empty")
         if int(top_k) < 1:
@@ -314,6 +320,10 @@ class HospitalKnowledgeBase:
         }
         if not eligible:
             return self._empty("official_information_not_covered")
+        eligible = {identity: record for identity, record in eligible.items()
+                    if self.corpus.record_is_current(record, today=today)}
+        if not eligible:
+            return self._empty("official_sources_unavailable")
 
         candidate_depth = min(self.hybrid_candidates, 20, len(eligible))
         lexical = self.lexical_index.search(
