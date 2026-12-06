@@ -46,3 +46,11 @@ def test_workflow_uses_full_action_answer_and_handles_what_to_do_followup(monkey
     for result in (second, third):
         assert '饮水' in result['answer'] and '急诊' in result['answer']
         assert '资料摘录' not in result['answer']
+
+
+def test_existing_hospital_is_retained_in_care_next_step():
+    answer = care.headache_answer({'severity': '3分'}, today=date(2026, 12, 6),
+                                  hospital={'name': '安徽医科大学第一附属医院绩溪路院区'})
+    assert '绩溪路院区' in answer and '都要' in answer
+    assert '告诉我所在城市' not in answer
+    assert '**现在可以先做什么**\n\n' in answer

@@ -19,7 +19,9 @@ def request(query, state=''):
 def selected(query):
     req = request(query)
     state = {'phase': 'hospital_selected', 'hospital': {'hospital_id': 'selected-hospital',
-             'name': '安徽医科大学第一附属医院绩溪路院区', 'address': '绩溪路218号'},
+             'name': '安徽医科大学第一附属医院绩溪路院区', 'address': '绩溪路218号',
+             'city_name': '合肥市', 'location': {'longitude': 117.269, 'latitude': 31.846},
+             'observed_at': '2026-12-06T00:00:00Z'},
              'pending_read_options': ['registration', 'parking']}
     state['dialogue'] = {'recent': [{'user': '第二个', 'assistant': '需要我查询挂号方式和周边停车吗？',
                                     'task': 'select'}], 'older': []}
@@ -89,3 +91,42 @@ def test_real_bundle_continues_parking_when_selected_hospital_guide_is_not_cover
     continued = turn.decode_state(request('后续', result['state']))
     assert continued['dialogue']['recent'][-1]['user'] == '都要'
     assert continued['hospital']['hospital_id'] == 'selected-hospital'
+
+
+def test_new_care_read_offer_can_be_accepted_after_prior_parking_task(monkeypatch):
+    req = selected('都要')
+    state = turn.decode_state(req)
+    state['phase'] = 'parking'
+    req = req.model_copy(update={'state': turn.encode_state(req, state)})
+    async def model(*args):
+        return {'action': 'read', 'tasks': ['registration', 'parking'], 'question': ''}
+    async def combined(*args, **kwargs):
+        return {'answer': '已查询两项', 'state': req.state, 'context': '{}'}
+    monkeypatch.setattr(turn, '_combined_visit', combined)
+    result = asyncio.run(turn.run(req, None, None, semantic_resolver=model))
+    assert result['answer'] == '已查询两项'
+
+
+def test_care_offer_and_bundle_use_current_registration_not_old_parking():
+    req = request('我今天头痛3分，没有发热或外伤')
+    state = {'phase': 'registration',
+             'hospital': {'hospital_id': 'old-route', 'name': '甲医院', 'address': '旧路1号'},
+             'registration_hospital': {'name': '乙医院', 'address': '新路2号', 'city_name': '合肥市'}}
+    req = req.model_copy(update={'state': turn.encode_state(req, state)})
+    care = asyncio.run(turn.run(req, None, None))
+    assert '乙医院' in care['answer'] and '甲医院' not in care['answer']
+    targets = []
+    async def model(q, context):
+        assert json.loads(context)['current_read_hospital']['name'] == '乙医院'
+        return {'action': 'read', 'tasks': ['registration', 'parking'], 'question': ''}
+    async def guide(target, query):
+        targets.append(target['name'])
+        return {'status': 'not_covered', 'evidence': [], 'message': '该院资料未覆盖'}
+    async def backend(method, path, **kwargs):
+        assert path == '/map/hospitals/search'
+        targets.append(kwargs['params']['q'])
+        return {'simulation': False, 'hospitals': []}
+    result = asyncio.run(turn.run(request('都要', care['state']), backend, None,
+                                  hospital_guide=guide, semantic_resolver=model))
+    assert targets == ['乙医院', '乙医院']
+    assert '甲医院' not in result['answer']

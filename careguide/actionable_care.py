@@ -26,7 +26,7 @@ def knowledge():
     return MedicalKnowledgeBase(corpus, mode='bm25')
 
 
-def headache_answer(event, *, today=None):
+def headache_answer(event, *, today=None, hospital=None):
     today = today or datetime.now(timezone.utc).date()
     try:
         kb = knowledge()
@@ -48,9 +48,14 @@ def headache_answer(event, *, today=None):
         if isinstance(value, str) and re.fullmatch(pattern, value):
             facts.append(value)
     opening = ('你刚才描述的头痛情况是：' + '、'.join(facts) + '。') if facts else '关于你提到的头痛：'
+    next_step = '如果准备就医，告诉我所在城市或想去的医院，我可以接着查询官方挂号方式和周边停车。'
+    if isinstance(hospital, dict) and isinstance(hospital.get('name'), str) and hospital['name'].strip():
+        name = re.sub(r'[\\`*_{}\[\]<>()#!|\r\n]', '', hospital['name'])[:100]
+        next_step = (f'你此前选定的是 **{name}**。如果仍打算去这家医院，我可以继续查询官方挂号方式和周边停车；'
+                     '需要一起查，可以回复“都要”。')
     return (opening + '这些信息还不能确定病因，以下是有来源的一般处理建议。\n\n'
-            + '**现在可以先做什么**\n' + parts['self_care'] + '\n\n'
-            + '**什么情况下需要就医**\n' + parts['seek_care'] + '\n\n'
-            + '**出现这些情况要立即求助**\n' + parts['emergency'] + '\n\n'
+            + '**现在可以先做什么**\n\n' + parts['self_care'] + '\n\n'
+            + '**什么情况下需要就医**\n\n' + parts['seek_care'] + '\n\n'
+            + '**出现这些情况要立即求助**\n\n' + parts['emergency'] + '\n\n'
             + '[依据：NHS头痛指引](' + SOURCE_URL + ')\n\n'
-            + '如果准备就医，告诉我所在城市或想去的医院，我可以接着查询官方挂号方式和周边停车。')
+            + next_step)

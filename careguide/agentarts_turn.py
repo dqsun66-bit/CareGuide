@@ -528,7 +528,7 @@ def _read_correction(state, query):
 async def _combined_visit(request, query, backend, registration, decision, hospital_guide=None):
     from copy import deepcopy
     original = decode_state(request)
-    bound_hospital = (original.get('hospital') if _HOSPITAL_REFERENCE.search(query)
+    bound_hospital = (_registration_target(original, '这家医院怎么挂号') if _HOSPITAL_REFERENCE.search(query)
                       and not re.search(r'医院|院区|路|街|巷', _HOSPITAL_REFERENCE.sub('', query)) else None)
     def partial(result):
         continued = decode_state(request.model_copy(update={'state': result['state']}))
@@ -550,8 +550,14 @@ async def _combined_visit(request, query, backend, registration, decision, hospi
     # An explicit destination stays valid even when its registration guide is unavailable.
     if not state.get('registration_hospital'):
         if bound_hospital:
-            state.update(registration_hospital=bound_hospital, hospital=bound_hospital, phase='hospital_selected')
-            state.pop('visit_campus', None)
+            if bound_hospital.get('hospital_id') and bound_hospital.get('location'):
+                state.update(registration_hospital=bound_hospital, hospital=bound_hospital, phase='hospital_selected')
+                state.pop('visit_campus', None)
+            elif bound_hospital['name'] == MAIN_CAMPUS:
+                state.update(visit_campus=MAIN_CAMPUS, phase='registration')
+            else:
+                state.update(registration_hospital=bound_hospital, phase='registration')
+                state.pop('visit_campus', None)
         else:
             state.update(visit_campus=MAIN_CAMPUS, phase='registration')
     second_request = request.model_copy(update={
@@ -625,8 +631,11 @@ async def _symptom_reply(request, state, backend):
         return _reply(request, state, answer, task)
     if triage.symptoms == ('headache',):
         from .actionable_care import headache_answer
-        actionable = headache_answer(state.get('headache_event', {}))
+        current_hospital = _registration_target(state, '这家医院怎么挂号')
+        actionable = headache_answer(state.get('headache_event', {}), hospital=current_hospital)
         if actionable:
+            if current_hospital:
+                state['pending_read_options'] = ['registration', 'parking']
             return _reply(request, state, actionable, 'knowledge')
     # Symptom information must use care-guidance scope, never drug labels or
     # unreviewed research from the broad /search endpoint.
@@ -700,15 +709,19 @@ async def run(request, backend, registration, *, present_read_errors=False, comp
             logging.getLogger(__name__).warning('workflow decision invalid: %s', exc.errors(include_input=False)[0]['type'])
             return _reply(request, state, '这次未能识别要办的事项。请写明医院和要查询的内容，例如“泰州市人民医院总院区怎么用手机挂号”。')
     kind = decision.kind
-    can_resolve = (compose_visit and semantic_resolver and state.get('hospital')
+    current_read_hospital = _registration_target(state, '这家医院怎么挂号')
+    can_resolve = (compose_visit and semantic_resolver and current_read_hospital
                    and not state.get('judge_session')
-                   and state.get('phase') == 'hospital_selected'
+                   and (state.get('phase') == 'hospital_selected' or state.get('pending_read_options'))
                    and (kind == 'clarify' or len(query) <= 24)
                    and not re.search(r'医院|院区|路|街|停车|挂号|材料|报告|选|第|导航|取消|如果|假如|支付|提交|预约|确认|模拟|演示', query))
     if can_resolve:
         from .workflow_read_model import ReadPlan
         try:
-            raw_plan = await semantic_resolver(query, agentarts_memory.context(state))
+            model_context = json.loads(agentarts_memory.context(state))
+            model_context['current_read_hospital'] = {key: current_read_hospital.get(key, '')
+                                                       for key in ('name', 'address')}
+            raw_plan = await semantic_resolver(query, json.dumps(model_context, ensure_ascii=False))
             plan = ReadPlan.model_validate(raw_plan) if raw_plan is not None else None
         except Exception as exc:
             logging.getLogger(__name__).warning('Read plan rejected: %s', type(exc).__name__)
@@ -909,7 +922,7 @@ async def _execute(request, state, decision, query, backend, registration, hospi
                     _normalize(registered['name']),_normalize(registered['name']+registered.get('address',''))}):
             hospital_query=registered['name']
             query=registered['name']+' '+registered.get('address','')+' 周边停车'
-            decision=decision.model_copy(update={'city':registered['city_name'].removesuffix('市')})
+            decision=decision.model_copy(update={'city':str(registered.get('city_name') or '').removesuffix('市')})
         use_visit = (state.get('visit_campus') == MAIN_CAMPUS and not new_destination
                      and re.search(reference, query) and hospital_query in
                      {'', MAIN_CAMPUS, '泰州市人民医院', '南京医科大学附属泰州人民医院'})
