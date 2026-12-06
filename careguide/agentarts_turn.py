@@ -528,18 +528,32 @@ def _read_correction(state, query):
 async def _combined_visit(request, query, backend, registration, decision, hospital_guide=None):
     from copy import deepcopy
     original = decode_state(request)
+    bound_hospital = (original.get('hospital') if _HOSPITAL_REFERENCE.search(query)
+                      and not re.search(r'医院|院区|路|街|巷', _HOSPITAL_REFERENCE.sub('', query)) else None)
+    def partial(result):
+        continued = decode_state(request.model_copy(update={'state': result['state']}))
+        task = continued.get('dialogue', {}).get('recent', [{}])[-1].get('task', 'clarify')
+        if 'dialogue' in original:
+            continued['dialogue'] = deepcopy(original['dialogue'])
+        else:
+            continued.pop('dialogue', None)
+        return _reply(request, continued, result['answer'], task)
     first_request = request.model_copy(update={'query':query, 'decision': Decision(kind='registration').model_dump_json()})
     first = await run(first_request, backend, registration, present_read_errors=True, compose_visit=False,
                       hospital_guide=hospital_guide)
     state = decode_state(request.model_copy(update={'state':first['state']}))
     recent = state.get('dialogue', {}).get('recent', [])
-    if recent and recent[-1].get('task') == 'read_failed' and state.get('visit_campus') != MAIN_CAMPUS:
-        return first
-    if not state.get('registration_hospital') and campus_notice(query) and not official_registration.for_question(query):
-        return first
+    if recent and recent[-1].get('task') == 'read_failed' and state.get('visit_campus') != MAIN_CAMPUS and not bound_hospital:
+        return partial(first)
+    if not state.get('registration_hospital') and campus_notice(query) and not official_registration.for_question(query) and not bound_hospital:
+        return partial(first)
     # An explicit destination stays valid even when its registration guide is unavailable.
     if not state.get('registration_hospital'):
-        state.update(visit_campus=MAIN_CAMPUS, phase='registration')
+        if bound_hospital:
+            state.update(registration_hospital=bound_hospital, hospital=bound_hospital, phase='hospital_selected')
+            state.pop('visit_campus', None)
+        else:
+            state.update(visit_campus=MAIN_CAMPUS, phase='registration')
     second_request = request.model_copy(update={
         'query':'这家医院附近怎么停车',
         'decision':Decision(kind='parking',limit=_requested_limit(query,decision.limit)).model_dump_json(),
@@ -578,7 +592,7 @@ async def _symptom_reply(request, state, backend):
     new_event = bool(re.search(r'另一个人|换个人|另一次|上次|以前|曾经', query))
     same_subject = not (prior and subject and prior.get('subject')
                         and subject != prior['subject'])
-    factual_answer = re.search(r'今天|昨天|刚刚|上午|下午|晚上|小时|逐渐|突然|轻微|较轻|中度|严重|剧烈|[0-9一二三四五六七八九十]+分|没有|无|呕吐|发热|发烧|肢体|外伤|说话|视力|意识|抽搐|颈|高热|畏光|看不见|是的|不知道|不清楚', query)
+    factual_answer = re.search(r'今天|昨天|刚刚|上午|下午|晚上|小时|逐渐|突然|轻微|较轻|中度|严重|剧烈|[0-9一二三四五六七八九十]+分|没有|无|呕吐|发热|发烧|肢体|外伤|说话|视力|意识|抽搐|颈|高热|畏光|看不见|是的|不知道|不清楚|怎么办|如何处理|怎么处理|建议呢', query)
     pending = (prior and same_subject and not non_live and not new_event
                and (factual_answer or headache_danger_mentioned(query)))
     fresh_headache = triage is not None and triage.symptoms == ('headache',)
@@ -609,6 +623,11 @@ async def _symptom_reply(request, state, backend):
             task = ('symptom_clarify_headache' if triage.symptoms == ('headache',)
                     else 'symptom_clarify')
         return _reply(request, state, answer, task)
+    if triage.symptoms == ('headache',):
+        from .actionable_care import headache_answer
+        actionable = headache_answer(state.get('headache_event', {}))
+        if actionable:
+            return _reply(request, state, actionable, 'knowledge')
     # Symptom information must use care-guidance scope, never drug labels or
     # unreviewed research from the broad /search endpoint.
     topic = '头痛就诊前记录哪些信息 ' if triage.symptoms == ('headache',) else ''
@@ -626,7 +645,8 @@ async def _symptom_reply(request, state, backend):
     return _reply(request, state, answer, 'knowledge')
 
 
-async def run(request, backend, registration, *, present_read_errors=False, compose_visit=True, hospital_guide=None):
+async def run(request, backend, registration, *, present_read_errors=False, compose_visit=True,
+              hospital_guide=None, semantic_resolver=None):
     state = decode_state(request)
     query = request.query
     symptom_reply = await _symptom_reply(request, state, backend)
@@ -680,6 +700,41 @@ async def run(request, backend, registration, *, present_read_errors=False, comp
             logging.getLogger(__name__).warning('workflow decision invalid: %s', exc.errors(include_input=False)[0]['type'])
             return _reply(request, state, '这次未能识别要办的事项。请写明医院和要查询的内容，例如“泰州市人民医院总院区怎么用手机挂号”。')
     kind = decision.kind
+    can_resolve = (compose_visit and semantic_resolver and state.get('hospital')
+                   and not state.get('judge_session')
+                   and state.get('phase') == 'hospital_selected'
+                   and (kind == 'clarify' or len(query) <= 24)
+                   and not re.search(r'医院|院区|路|街|停车|挂号|材料|报告|选|第|导航|取消|如果|假如|支付|提交|预约|确认|模拟|演示', query))
+    if can_resolve:
+        from .workflow_read_model import ReadPlan
+        try:
+            raw_plan = await semantic_resolver(query, agentarts_memory.context(state))
+            plan = ReadPlan.model_validate(raw_plan) if raw_plan is not None else None
+        except Exception as exc:
+            logging.getLogger(__name__).warning('Read plan rejected: %s', type(exc).__name__)
+            plan = None
+        if plan and plan.action == 'read':
+            if re.search(r'不要|不用|不需要|不想|别查|停止', query):
+                state.pop('pending_read_options', None)
+                return _reply(request, state, '好的，本轮先不查这些资料，已保留你选定的医院。')
+            logging.getLogger(__name__).info('Model read plan accepted: tasks=%s', ','.join(plan.tasks))
+            if set(plan.tasks) == {'registration', 'parking'}:
+                return await _combined_visit(request, '这家医院怎么挂号，附近怎么停车', backend,
+                                             registration, decision, hospital_guide)
+            normalized = '这家医院怎么挂号' if plan.tasks == ['registration'] else '这家医院附近怎么停车'
+            from copy import deepcopy
+            result = await run(request.model_copy(update={'query': normalized,
+                'decision': Decision(kind=plan.tasks[0]).model_dump_json()}), backend, registration,
+                present_read_errors=present_read_errors, compose_visit=False, hospital_guide=hospital_guide)
+            continued = decode_state(request.model_copy(update={'state': result['state']}))
+            if 'dialogue' in state:
+                continued['dialogue'] = deepcopy(state['dialogue'])
+            else:
+                continued.pop('dialogue', None)
+            return _reply(request, continued, result['answer'], plan.tasks[0])
+        if plan and plan.action == 'decline':
+            state.pop('pending_read_options', None)
+            return _reply(request, state, '好的，先不查询。已保留你选定的医院，需要时可继续问。')
     if compose_visit and _combined_request(query):
         return await _combined_visit(request,query,backend,registration,decision,hospital_guide)
     try:
@@ -918,7 +973,8 @@ async def _execute(request, state, decision, query, backend, registration, hospi
                 raise HTTPException(409,'该地点属于院内设施，请重新查询医院。')
             _clear_parking(state)
             state.update(hospital=hospital,phase='hospital_selected')
-            return _reply(request,state,f"已确认 **{hospital['name']}**（{hospital['address']}）。可以继续询问这家医院周边停车。",'select')
+            state['pending_read_options'] = ['registration', 'parking']
+            return _reply(request,state,f"已确认 **{hospital['name']}**（{hospital['address']}）。可以继续询问这家医院周边停车，也可以查询官方挂号方式。需要我把两项一起查好吗？",'select')
         if state.get('phase') == 'campus':
             if not 0 <= index < len(state.get('campuses', [])):
                 raise HTTPException(409, '该院区不在本轮候选中。')
@@ -1004,7 +1060,12 @@ async def _execute(request, state, decision, query, backend, registration, hospi
         result = await backend('POST', '/search', params={'query': query, 'top_k': 3})
         answer = _knowledge_answer(result)
     else:
-        answer = '请说明本次需要查询挂号、停车路线，还是体验独立合成演示。'
+        if state.get('hospital') and not state.get('judge_session'):
+            state['pending_read_options'] = ['registration', 'parking']
+            answer = (f"你已选定 **{state['hospital']['name']}**。我可以查询这家医院的官方挂号方式和周边停车。"
+                      '这次没有可靠识别你的简短回复，请直接说“挂号和停车一起查”，我会按当前医院继续。')
+        else:
+            answer = '请告诉我要去的医院或所在城市，以及需要查询的挂号、停车或其他就医信息。'
 
     if state.get('wheelchair_requested') and kind in {'parking', 'select', 'resume'}:
         answer += '\n\n已保留本次轮椅出行需求。请向院方核实无障碍入口及通行情况。'
@@ -1012,6 +1073,8 @@ async def _execute(request, state, decision, query, backend, registration, hospi
 
 
 def _reply(request, state, answer, task='clarify', *, expires=None):
+    if task in {'registration', 'parking', 'visit'}:
+        state.pop('pending_read_options', None)
     agentarts_memory.record(state, request.query, answer, task)
     return {'answer': answer, 'state': encode_state(request, state, expires=expires),
             'context': agentarts_memory.context(state)}

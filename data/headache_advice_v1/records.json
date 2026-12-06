@@ -1,0 +1,53 @@
+[
+  {
+    "id": "headache-self-care",
+    "source_id": "nhs-headaches-care-20261206",
+    "kind": "care_guidance",
+    "title": "头痛 现在可以先做什么",
+    "content": "一般头痛可参考的非用药措施：适量饮水、尽量放松、规律进餐；减少长时间盯屏，避免饮酒。若同时感冒或流感，可注意休息。",
+    "keywords": [
+      "头痛",
+      "一般处理",
+      "自我照护",
+      "何时就医",
+      "危险信号",
+      "self_care"
+    ],
+    "representation": "curated_factual_summary",
+    "section": "self_care"
+  },
+  {
+    "id": "headache-seek-care",
+    "source_id": "nhs-headaches-care-20261206",
+    "kind": "care_guidance",
+    "title": "头痛 何时需要就医",
+    "content": "自行处理后仍不缓解、加重或经常反复出现，应就医咨询；伴视力或眼部问题、呕吐，或咳嗽、打喷嚏、弯腰或运动诱发加重时，应及时寻求医疗评估。",
+    "keywords": [
+      "头痛",
+      "一般处理",
+      "自我照护",
+      "何时就医",
+      "危险信号",
+      "seek_care"
+    ],
+    "representation": "curated_factual_summary",
+    "section": "seek_care"
+  },
+  {
+    "id": "headache-emergency-care",
+    "source_id": "nhs-headaches-care-20261206",
+    "kind": "care_guidance",
+    "title": "头痛 什么情况需要立即求助",
+    "content": "突然发生且极度疼痛，或伴抽搐、面部或肢体麻木无力、说话或行走困难、意识异常、视力丧失、高热或颈部僵硬等，应立即寻求急诊帮助；不要自行驾车。",
+    "keywords": [
+      "头痛",
+      "一般处理",
+      "自我照护",
+      "何时就医",
+      "危险信号",
+      "emergency"
+    ],
+    "representation": "curated_factual_summary",
+    "section": "emergency"
+  }
+]

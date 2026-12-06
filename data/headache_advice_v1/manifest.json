@@ -1,0 +1,12 @@
+{
+  "version": "careguide-medical-corpus-v1",
+  "purpose": "source-verified-headache-action-advice",
+  "verified_at": "2026-12-06",
+  "clinical_reviewed": false,
+  "source_count": 1,
+  "record_count": 3,
+  "files": {
+    "sources.json": "fad879a9840fe7770e12ec7c0f93a0198fe05bd64f3d868080cc7a4f8b4664de",
+    "records.json": "59772d7e0caeb8855136015c241d53b320c52d243358df88d983ad63d2c332f1"
+  }
+}

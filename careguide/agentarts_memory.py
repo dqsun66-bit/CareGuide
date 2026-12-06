@@ -58,6 +58,8 @@ def context(state):
         data['parking_campus'] = {k: _excerpt(state['hospital'].get(k) or '', 180) for k in ('name', 'address')}
     if state.get('judge_session'):
         data['demo_active'] = True
+    if state.get('pending_read_options'):
+        data['pending_read_options'] = state['pending_read_options']
     for key in ('choices', 'campuses'):
         if state.get(key):
             data[key] = [{k: _excerpt(row[k], 120) for k in ('name', 'address') if row.get(k)}

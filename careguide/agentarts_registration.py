@@ -17,6 +17,7 @@ from .agentarts_judge import JudgeOperation, judge_operation, open_session
 from . import official_registration
 from . import agentarts_parking
 from . import agentarts_turn
+from .workflow_read_model import interpret_read_followup
 from .agentarts_state import session_store
 from .service_identity import identity
 
@@ -202,7 +203,8 @@ async def workflow_turn(request: agentarts_turn.TurnRequest):
         return await backend('POST', '/hospital-guide', json={
             'query': question, 'hospital_name': target.get('name', ''),
             'address': target.get('address', ''), 'city': target.get('city_name') or ''})
-    return await agentarts_turn.run(request, backend, lookup, present_read_errors=True, hospital_guide=guide)
+    return await agentarts_turn.run(request, backend, lookup, present_read_errors=True,
+                                   hospital_guide=guide, semantic_resolver=interpret_read_followup)
 
 
 @app.post("/route", dependencies=[Depends(authenticate)], operation_id="planMapRoute")

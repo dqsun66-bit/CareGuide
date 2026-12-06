@@ -13,6 +13,9 @@ from careguide.tool_manager import MCPToolManager, Tool
 @pytest.fixture(autouse=True)
 def signing_key(monkeypatch):
     monkeypatch.setenv('CAREGUIDE_AGENTARTS_KEY', 'test-symptom-recovery-key')
+    # This suite exercises the scoped retrieval fallback. The new action-plan
+    # path has separate real-catalog and workflow integration coverage.
+    monkeypatch.setattr('careguide.actionable_care.headache_answer', lambda *args, **kwargs: None)
 
 
 def request(query, *, state='', kind='knowledge'):

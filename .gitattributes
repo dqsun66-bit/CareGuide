@@ -35,3 +35,5 @@ data/jiangsu_hospitals_v2/*.json -text
 # Reviewed Jiangsu/Hefei revision uses the same byte-authenticated evidence contract.
 data/jiangsu_hefei_hospitals_v3_20261206/snapshots/** binary
 data/jiangsu_hefei_hospitals_v3_20261206/*.json -text whitespace=cr-at-eol
+data/headache_advice_v1/*.json -text
+data/headache_advice_v1/snapshots/** binary

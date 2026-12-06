@@ -1,0 +1,24 @@
+[
+  {
+    "id": "nhs-headaches-care-20261206",
+    "title": "NHS Headaches：一般处理与何时就医",
+    "url": "https://www.nhs.uk/symptoms/headaches/",
+    "publisher": "英国 NHS",
+    "jurisdiction": "GB",
+    "scope": "英国公众头痛照护信息；中文摘要非官方译文，不替代诊断，不将英国急救号码作为中国渠道",
+    "published_at": null,
+    "verified_at": "2026-12-06",
+    "valid_until": "2027-01-05",
+    "review_status": "developer_source_verified",
+    "clinical_reviewed": false,
+    "verification_method": "developer_html_source_verification",
+    "locator": "How you can ease headaches yourself; When and where to get medical help",
+    "retrieved_sha256": "7234d20a0919739605bc75319edb16ea75458b491cf005648d4ac726047fda06",
+    "evidence_anchors": [
+      "drink plenty of water",
+      "do not skip meals",
+      "do not drink alcohol",
+      "stiff neck"
+    ]
+  }
+]
