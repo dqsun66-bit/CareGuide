@@ -599,7 +599,9 @@ async def _symptom_reply(request, state, backend):
     same_subject = not (prior and subject and prior.get('subject')
                         and subject != prior['subject'])
     factual_answer = re.search(r'今天|昨天|刚刚|上午|下午|晚上|小时|逐渐|突然|轻微|较轻|中度|严重|剧烈|[0-9一二三四五六七八九十]+分|没有|无|呕吐|发热|发烧|肢体|外伤|说话|视力|意识|抽搐|颈|高热|畏光|看不见|是的|不知道|不清楚|怎么办|如何处理|怎么处理|建议呢', query)
-    pending = (prior and same_subject and not non_live and not new_event
+    accepting_read_offer = bool(state.get('pending_read_options') and
+                                re.fullmatch(r'是的|好的|好|都要|都需要', query.strip().rstrip('。！!')))
+    pending = (prior and same_subject and not non_live and not new_event and not accepting_read_offer
                and (factual_answer or headache_danger_mentioned(query)))
     fresh_headache = triage is not None and triage.symptoms == ('headache',)
     if fresh_headache or pending:
@@ -614,10 +616,31 @@ async def _symptom_reply(request, state, backend):
             state['headache_event'] = event
         else:
             state.pop('headache_event', None)
-    else:
+    elif not (prior and same_subject and not non_live and not new_event and (
+            accepting_read_offer or _choice_number(query) is not None or
+            re.search(r'医院|院区|停车|导航|挂号|预约|材料|报告', query))):
         state.pop('headache_event', None)
     if triage is None:
         return None
+    if triage.status != 'emergency' and triage.symptoms == ('headache',):
+        from .actionable_care import headache_answer
+        from .symptom_visit import visit_lookup
+        current_hospital = _registration_target(state, '这家医院怎么挂号')
+        preparing_visit = visit_lookup(query) is not None
+        actionable = headache_answer(state.get('headache_event', {}), hospital=current_hospital,
+                                     brief=not triage.run_rag, include_next_step=not preparing_visit)
+        if actionable:
+            temperature = re.search(r'(?:体温|发烧|发热)\s*([34][0-9](?:\.[0-9])?)\s*(?:°|℃|度)', query)
+            if temperature:
+                actionable = f'已记录你提到的体温：{temperature[1]}℃。\n\n' + actionable
+            # Conditional urgent guidance is already in the sourced advice.
+            # Do not ask a multi-sign yes/no question whose answer could later
+            # be confused with accepting a hospital lookup offer.
+            if current_hospital and not preparing_visit:
+                state['pending_read_options'] = ['registration', 'parking']
+            else:
+                state.pop('pending_read_options', None)
+            return _reply(request, state, actionable, 'knowledge')
     if not triage.run_rag:
         if triage.status == 'emergency':
             answer = ('这些描述属于需要立即线下评估的危险信号。请尽快前往急诊；'
@@ -629,14 +652,6 @@ async def _symptom_reply(request, state, backend):
             task = ('symptom_clarify_headache' if triage.symptoms == ('headache',)
                     else 'symptom_clarify')
         return _reply(request, state, answer, task)
-    if triage.symptoms == ('headache',):
-        from .actionable_care import headache_answer
-        current_hospital = _registration_target(state, '这家医院怎么挂号')
-        actionable = headache_answer(state.get('headache_event', {}), hospital=current_hospital)
-        if actionable:
-            if current_hospital:
-                state['pending_read_options'] = ['registration', 'parking']
-            return _reply(request, state, actionable, 'knowledge')
     # Symptom information must use care-guidance scope, never drug labels or
     # unreviewed research from the broad /search endpoint.
     topic = '头痛就诊前记录哪些信息 ' if triage.symptoms == ('headache',) else ''
@@ -660,7 +675,8 @@ async def run(request, backend, registration, *, present_read_errors=False, comp
     query = request.query
     symptom_reply = await _symptom_reply(request, state, backend)
     if symptom_reply is not None:
-        return symptom_reply
+        from .symptom_visit import add_visit_options
+        return await add_visit_options(request, symptom_reply, backend, registration, hospital_guide)
     correction = _read_correction(state, query)
     if correction:
         return _reply(request, state, correction)
@@ -798,7 +814,7 @@ def _read_failure(request, query, working_state, kind, answer):
 
 def _clear_parking(state):
     for key in ('registration_hospital', 'visit_campus', 'parking_session', 'hospital', 'phase', 'choices', 'displayed_count', 'candidate_version',
-                'parking_ids', 'selected_index', 'selected_name', 'campuses'):
+                'parking_ids', 'selected_index', 'selected_name', 'campuses', 'care_visit_pending'):
         state.pop(key, None)
 
 
@@ -984,8 +1000,27 @@ async def _execute(request, state, decision, query, backend, registration, hospi
             hospital=state['campuses'][index]
             if not is_campus_destination(hospital['name']):
                 raise HTTPException(409,'该地点属于院内设施，请重新查询医院。')
+            continue_care_visit = state.get('care_visit_pending', False)
             _clear_parking(state)
             state.update(hospital=hospital,phase='hospital_selected')
+            if continue_care_visit:
+                from copy import deepcopy
+                original_history = deepcopy(state.get('dialogue', {'recent': [], 'older': []}))
+                try:
+                    result = await _execute(request, state, Decision(kind='registration'),
+                                            '这家医院怎么挂号', backend, registration, hospital_guide)
+                except HTTPException:
+                    state.update(hospital=hospital, phase='hospital_selected')
+                    state.pop('registration_hospital', None)
+                    state['dialogue'] = original_history
+                    return _reply(request, state, f"已选定 **{hospital['name']}**（{hospital['address']}）。"
+                        '\n\n官方挂号资料查询暂时不可用，医院选择已保留，可稍后重试；需要时可继续查停车。', 'select')
+                continued = decode_state(request.model_copy(update={'state': result['state']}))
+                continued['dialogue'] = original_history
+                continued['pending_read_options'] = ['registration', 'parking']
+                return _reply(request, continued,
+                    f"已选定 **{hospital['name']}**（{hospital['address']}）。\n\n"
+                    + result['answer'] + '\n\n需要周边停车和导航，可以接着说“查停车”。', 'select')
             state['pending_read_options'] = ['registration', 'parking']
             return _reply(request,state,f"已确认 **{hospital['name']}**（{hospital['address']}）。可以继续询问这家医院周边停车，也可以查询官方挂号方式。需要我把两项一起查好吗？",'select')
         if state.get('phase') == 'campus':

@@ -26,7 +26,7 @@ def knowledge():
     return MedicalKnowledgeBase(corpus, mode='bm25')
 
 
-def headache_answer(event, *, today=None, hospital=None):
+def headache_answer(event, *, today=None, hospital=None, brief=False, include_next_step=True):
     today = today or datetime.now(timezone.utc).date()
     try:
         kb = knowledge()
@@ -53,9 +53,16 @@ def headache_answer(event, *, today=None, hospital=None):
         name = re.sub(r'[\\`*_{}\[\]<>()#!|\r\n]', '', hospital['name'])[:100]
         next_step = (f'你此前选定的是 **{name}**。如果仍打算去这家医院，我可以继续查询官方挂号方式和周边停车；'
                      '需要一起查，可以回复“都要”。')
+    if brief:
+        return (opening + '目前还不能确定病因。\n\n'
+                + '**现在先这样做**\n\n' + parts['self_care'] + '\n\n'
+                + parts['seek_care'] + '\n\n'
+                + '**先留意危险信号**\n\n' + parts['emergency'] + '\n\n'
+                + '[依据：NHS头痛指引](' + SOURCE_URL + ')'
+                + ('\n\n' + next_step if include_next_step and hospital else ''))
     return (opening + '这些信息还不能确定病因，以下是有来源的一般处理建议。\n\n'
             + '**现在可以先做什么**\n\n' + parts['self_care'] + '\n\n'
             + '**什么情况下需要就医**\n\n' + parts['seek_care'] + '\n\n'
             + '**出现这些情况要立即求助**\n\n' + parts['emergency'] + '\n\n'
             + '[依据：NHS头痛指引](' + SOURCE_URL + ')\n\n'
-            + next_step)
+            + (next_step if include_next_step else ''))
