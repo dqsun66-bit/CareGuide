@@ -83,10 +83,6 @@ def lookup_official_guide(request: HospitalGuideLookup, registry):
     if (
         (city and city != hospital.city.removesuffix("市"))
         or (address_city and address_city[1] != hospital.city.removesuffix("市"))
-        or any(
-            other.city != hospital.city and other.city in address
-            for other in corpus.hospitals
-        )
     ):
         return result(
             "needs_clarification",
@@ -98,15 +94,24 @@ def lookup_official_guide(request: HospitalGuideLookup, registry):
         c for c in hospital.campuses if _normalized(c.official_name) in (named + text)
     ]
     scope_text = request.query + " " + request.hospital_name
-    for alias in sorted(
-        (
-            hospital.official_name,
-            *hospital.aliases,
-            "泰州市人民医院" if hospital.hospital_id == "js_taizhou_001" else "",
-        ),
-        key=len,
-        reverse=True,
-    ):
+    scope_aliases = (
+        hospital.official_name,
+        *hospital.aliases,
+        "泰州市人民医院" if hospital.hospital_id == "js_taizhou_001" else "",
+    )
+    hospital_phrases = "|".join(
+        re.escape(_normalized(alias))
+        for alias in sorted(scope_aliases, key=len, reverse=True) if alias
+    )
+    short_scopes = re.findall(
+        rf"(?:{hospital_phrases}|(?:这家|该|这个|这所)医院)的?([南北东西中新老]区)",
+        _normalized(scope_text),
+    )
+    unknown_short_scope = any(
+        label not in {campus.official_name for campus in hospital.campuses}
+        for label in short_scopes
+    )
+    for alias in sorted(scope_aliases, key=len, reverse=True):
         if alias:
             scope_text = scope_text.replace(alias, "")
     scope_text = re.sub(r"(?:这家|该|这个|这所)(?:医院|院区)", "", scope_text)
@@ -114,7 +119,7 @@ def lookup_official_guide(request: HospitalGuideLookup, registry):
         hospital.campuses, key=lambda c: len(c.official_name), reverse=True
     ):
         scope_text = scope_text.replace(campus.official_name, "")
-    if re.search(r"院区|分院|总院|本部", scope_text):
+    if unknown_short_scope or re.search(r"院区|分院|总院|本部", scope_text):
         return result(
             "needs_clarification",
             "当前资料未匹配您提到的院区，请核对院区和地址。",

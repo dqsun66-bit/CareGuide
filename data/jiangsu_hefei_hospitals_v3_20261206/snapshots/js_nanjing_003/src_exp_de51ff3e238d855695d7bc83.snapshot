@@ -1,0 +1,677 @@
+17:45 2025/8/14
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="x-ua-compatible" content="ie=edge" />
+<meta name="viewport" content="width=device-width, initial-scale=1 ,user-scalable=no" />
+<meta name="Author" content="恒网、南京网站建设、系统开发、网络营销服务">
+<meta content="恒网 www.71nc.cn" name="design">
+<title>交通线路图 | 就医指南 | 南京市儿童医院&mdash;南京医科大学附属儿童医院</title>
+<meta name="keywords" content="南京市 儿童 医院,儿童医院,南京 儿童医院,南京医科大学 附属 南京儿童医院" />
+<meta name="description" content="南京市儿童医院，亦名南京医科大学附属儿童医院，是一所集医疗、科研、教学、康复、保健为一体的三级甲等儿童医院。" />
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+<link href="../css/css.css" rel="stylesheet" type="text/css">
+<style>
+.Contentbox p {padding-bottom: 0px !important;}
+</style>
+</head>
+
+<body>
+<link type="text/css" rel="stylesheet" href="https://www.njch.com.cn/css/animate.css" />
+<link type="text/css" rel="stylesheet" href="https://www.njch.com.cn/css/swiper-bundle.min.css" />
+<script src="https://www.njch.com.cn/js/jquery-3.6.0.js" type="text/javascript"></script>
+<!--<script type="text/javascript" src="../js/jquery.SuperSlide.2.1.1.js"></script>-->
+<script type="text/javascript" src="https://www.njch.com.cn/js/script.js"></script>
+<script src="https://www.njch.com.cn/js/swiper-bundle.min.js"></script>
+<script language="javascript">
+	    function topsearch(){ 
+		   if (document.getElementById("intro").value == "") {
+	            window.alert("请输入您要搜索的关键字");
+	            document.getElementById("intro").focus();
+	        }
+	        else{
+	          var posturl = "../znss/result.asp?intro=" + escape(document.getElementById("intro").value);
+	          location.href = posturl;
+			}
+	    }
+</script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?54c8ff76ec94f92b2d7bcee97cf4eea3";
+  var s = document.getElementsByTagName("script")[0]; 
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+<div class="xs-top">
+  <div class="mobile"> <a href="index.asp"><img src="../images/logo.png?v=2.2" alt=" " class="xs-logo"></a>
+    <div class="mobile-inner">
+      <div class="mobile-inner-header">
+        <div class="mobile-inner-header-icon mobile-inner-header-icon-out"><span></span><span></span></div>
+      </div>
+      <div class="mobile-inner-nav">
+        <div class="subNavBox1">
+          <div class="subNav1"><a href="../index.asp" style=" margin-left:0px !important;">网站首页</a></div>
+          <div class="subNav1">医院概况</div>
+          <ul class="navContent1">
+            <li><a href="../about/about.asp">医院简介</a></li>
+            <li><a href="../about/about4.asp">领导班子</a></li>
+            <li><a href="../about/about1.asp">领导题词</a></li>
+            <li><a href="../about/about2.asp">医院大事记</a></li>
+            <li><a href="../about/about3.asp">院貌展示</a></li>
+          </ul>
+          <div class="subNav1">新闻中心</div>
+          <ul class="navContent1" >
+            
+            <li><a href="../news/news.asp?ClassID=7">医院动态</a></li>
+            
+            <li><a href="../news/news.asp?ClassID=10">媒体报道</a></li>
+            
+            <li><a href="../news/news.asp?ClassID=11">通知公告</a></li>
+            
+            <li><a href="../news/news.asp?ClassID=530">院庆新闻</a></li>
+            
+          </ul>
+          <div class="subNav1">就医指南</div>
+          <ul class="navContent1" >
+            <li><a href="https://chinacaring.njch.com.cn/front/gateway/patient-web-front/#/register/depts" target="_blank">预约挂号</a></li>
+            <li><a href="../jyzn/jyzn.asp">专家介绍</a></li>
+            <li><a href="../jyzn/jyzn1.asp">交通指引</a></li>
+            <li><a href="../jyzn/jyzn2.asp">院内布局</a></li>
+            <li><a href="../jyzn/jyzn3-1.asp">预约挂号指南</a></li>
+            <li><a href="../jyzn/mzlc-hz.asp">门诊指南</a></li>
+            <li><a href="../jyzn/zyzn-hz.asp">住院指南</a></li>
+            <li><a href="../jyzn/zzzn-hz.asp">转诊指南</a></li>
+            <li><a href="../jyzn/jyzn10.asp?ClassID=436">医疗保险指南</a></li>
+          </ul>
+          <div class="subNav1">科学研究</div>
+          <ul class="navContent1" >
+            
+            <li><a href="../kyjx/kyjx.asp?ClassID=2">科研信息</a></li>
+            
+            <li><a href="../kyjx/kyjx.asp?ClassID=444">临床试验</a></li>
+            
+            <li><a href="../kyjx/kyjx.asp?ClassID=458">伦理委员会</a></li>
+            
+            <li><a href="../kyjx/kyjx1.asp">博士后科研工作站</a></li>
+          </ul>
+          <div class="subNav1">教育培训</div>
+          <ul class="navContent1" >
+            
+            <li><a href="../jypx/jypx.asp?ClassID=57">研究生教育</a></li>
+            
+            <li><a href="../jypx/jypx.asp?ClassID=58">继续教育</a></li>
+            
+            <li><a href="../jypx/jypx.asp?ClassID=59">住院医师规范化培训</a></li>
+            
+            <li><a href="../jypx/jypx.asp?ClassID=355">临床药师培训基地</a></li>
+            
+            <li><a href="../jypx/jypx.asp?ClassID=60">进修指南</a></li>
+            
+          </ul>
+          <div class="subNav1">科普园地</div>
+          <ul class="navContent1" >
+            
+            <li><a href="../kpyd/kpyd.asp?ClassID=442">儿童健康大讲堂</a></li>
+            
+            <li><a href="../kpyd/kpyd.asp?ClassID=443">健康宣教</a></li>
+            
+          </ul>
+          <div class="subNav1">人力资源</div>
+          <ul class="navContent1" >
+            
+            <li><a href="../hr/hr.asp?ClassID=19">人才招聘</a></li>
+            
+            <li><a href="../hr/hr1.asp">岗位信息</a></li>
+            <li><a href="../hr/hr6.asp">博士后招聘</a></li>
+            
+          </ul>
+          <div class="subNav1">党建文化</div>
+          <ul class="navContent1" >
+            
+            <li><a href="../djwh/djwh.asp?ClassID=15">党务公开</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=16">职工园地</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=358">纪律监督</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=49">青年园地</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=246">志愿者之家</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=524">学习二十大精神</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=527">主题教育</a></li>
+            
+          </ul>
+          <div class="subNav1">院务公开</div>
+          <ul class="navContent1" >
+            <li><a href="../ywgk/ywgk.asp?ClassID=381">医院资质信息</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=18">招标信息</a></li>
+            <li><a href="../ywgk/ywgk-1.asp">服务承诺</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=386">便民措施</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=382">政策法规</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=383">规章制度</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=439">价格公示</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=520">预决算公开</a></li>
+			<li><a href="../ywgk/ywgk.asp?ClassID=522">二期项目</a></li>
+            <li><a href="../ywgk/ywgk-3.asp">投诉监督</a></li>
+            <li><a href="../ywgk/ywgk-4.asp">巡察工作公告</a></li>
+            <li><a href="../glby/glby.asp">鼓励与表扬</a></li>
+          </ul>
+          <div class="subNav1">社会慈善</div>
+          <ul class="navContent1" >
+            <li><a href="../shcs/shcs1.asp">简介概况</a></li>
+            <li><a href="../shcs/shcs2.asp">合作项目</a></li>
+            <li><a href="../shcs/shcs3.asp">爱心故事</a></li>
+            <li><a href="../shcs/shcs4.asp">新闻要览</a></li>
+            <li><a href="../shcs/shcs5.asp">瑞华慈善</a></li>
+            <li><a href="../shcs/shcs7.asp">党建文化</a></li>
+            <li><a href="../shcs/shcs8.asp">志愿者园地</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="top">
+  <div class="top-1">
+    <div class="wrap">
+      <div class="logo fl"><img src="../images/logo.png?v=2"></div>
+      <div class="ewm1">
+<dl>
+<img src="../images/ewm1.jpg" alt="">
+<p>官方APP</p>
+</dl>
+<dl>
+<img src="../images/ewm2.jpg" alt="">
+<p>官方公众号</p>
+</dl>
+<div class="clear"></div>
+      </div>
+      <div class="sea fr">
+        <ul class="ewm">
+          <!-- <li>官方APP <img src="../images/ewm1.jpg" class="ewm1"> </li>
+          <li>官方公众号 <img src="../images/ewm2.jpg" class="ewm1"> </li> -->
+          <li><a href="http://etyy.njch.com.cn" target="_blank" rel="nofollow noopener noreferrer">职工通道</a></li>
+<li><a href="https://chinacaring.njch.com.cn/front/gateway/patient-web-front/#/register/depts" target="_blank" rel="nofollow noopener noreferrer">患者通道</a> </li> 
+          <div class="clear"></div>
+        </ul>
+        <div class="sea1">
+          <input name="intro" id="intro" type="text" placeholder="请输入关键字">
+          <div class="an" onclick="topsearch()" style="cursor:pointer">搜索</div>
+        </div>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+  <div class="navbg">
+    <div class="wrap">
+      <ul id="navul" class="cl">
+        <li><a href="../index.asp">网站首页</a></li>
+        <li><a href="../about/about.asp" >医院概况</a>
+          <ul>
+            <li><a href="../about/about.asp">医院简介</a></li>
+             <li><a href="../about/about4.asp">领导班子</a></li>
+            <li><a href="../about/about1.asp">领导题词</a></li>
+            <li><a href="../about/about2.asp">医院大事记</a></li>
+            <li><a href="../about/about3.asp">院貌展示</a></li>
+          </ul>
+        </li>
+        <li> <a href="../news/news.asp" >新闻中心</a>
+          <ul>
+            
+            <li><a href="../news/news.asp?ClassID=7">医院动态</a></li>
+            
+            <li><a href="../news/news.asp?ClassID=10">媒体报道</a></li>
+            
+            <li><a href="../news/news.asp?ClassID=11">通知公告</a></li>
+            
+            <li><a href="../news/news.asp?ClassID=530">院庆新闻</a></li>
+            
+          </ul>
+        </li>
+        <li><a href="../jyzn/jyzn.asp" class="on">就医指南</a>
+          <ul>
+         <li><a href="https://chinacaring.njch.com.cn/front/gateway/patient-web-front/#/register/depts" target="_blank" rel="nofollow noopener noreferrer">预约挂号</a></li>
+            <li><a href="../jyzn/jyzn.asp">专家介绍</a></li>
+            <li><a href="../jyzn/jyzn1.asp">交通指引</a></li>
+            <li><a href="../jyzn/jyzn2.asp">院内布局</a></li>
+            <li><a href="../jyzn/jyzn3-1.asp">预约挂号指南</a></li>
+   
+            <li><a href="../jyzn/mzlc-hz.asp">门诊指南</a></li>
+            <li><a href="../jyzn/zyzn-hz.asp">住院指南</a></li>
+            <li><a href="../jyzn/zzzn-hz.asp">转诊指南</a></li>
+            <li><a href="../jyzn/jyzn10.asp?ClassID=436">医疗保险指南</a></li>
+
+          </ul>
+        </li>
+        <li> <a href="../kyjx/kyjx.asp" >科学研究</a>
+          <ul>
+            
+            <li><a href="../kyjx/kyjx.asp?ClassID=2">科研信息</a></li>
+            
+            <li><a href="../kyjx/kyjx.asp?ClassID=444">临床试验</a></li>
+            
+            <li><a href="../kyjx/kyjx.asp?ClassID=458">伦理委员会</a></li>
+            
+            <li><a href="../kyjx/kyjx1.asp">博士后科研工作站</a></li>
+          </ul>
+        </li>
+        <li> <a href="../jypx/jypx.asp" >教育培训</a>
+          <ul>
+            
+            <li><a href="../jypx/jypx.asp?ClassID=57">研究生教育</a></li>
+            
+            <li><a href="../jypx/jypx.asp?ClassID=58">继续教育</a></li>
+            
+            <li><a href="../jypx/jypx.asp?ClassID=59">住院医师规范化培训</a></li>
+            
+            <li><a href="../jypx/jypx.asp?ClassID=355">临床药师培训基地</a></li>
+            
+            <li><a href="../jypx/jypx.asp?ClassID=60">进修指南</a></li>
+            
+          </ul>
+        </li>
+         <!--2019-9-5新增-->
+        <li><a href="../kpyd/kpyd.asp" >科普园地</a>
+          <ul>
+            
+            <li><a href="../kpyd/kpyd.asp?ClassID=442">儿童健康大讲堂</a></li>
+            
+            <li><a href="../kpyd/kpyd.asp?ClassID=443">健康宣教</a></li>
+            
+          </ul>
+        </li>
+        <li> <a href="../hr/hr.asp" >人力资源</a>
+          <ul>
+            
+            <li><a href="../hr/hr.asp?ClassID=19">人才招聘</a></li>
+            
+            <li><a href="../hr/hr1.asp">岗位信息</a></li>
+            <li><a href="../hr/hr6.asp">博士后招聘</a></li>
+            
+          </ul>
+        </li>
+        <li> <a href="../djwh/djwh.asp" >党建文化</a>
+          <ul>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=15">党务公开</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=16">职工园地</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=358">纪律监督</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=49">青年园地</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=246">志愿者之家</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=524">学习二十大精神</a></li>
+            
+            <li><a href="../djwh/djwh.asp?ClassID=527">主题教育</a></li>
+            
+          </ul>
+        </li>
+        <li> <a href="../ywgk/ywgk.asp" >院务公开</a>
+          <ul>
+            <li><a href="../ywgk/ywgk.asp?ClassID=381">医院资质信息</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=18">招标信息</a></li>
+            <li><a href="../ywgk/ywgk-1.asp">服务承诺</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=386">便民措施</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=382">政策法规</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=383">规章制度</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=439">价格公示</a></li>
+            <li><a href="../ywgk/ywgk.asp?ClassID=520">预决算公开</a></li>
+			<li><a href="../ywgk/ywgk.asp?ClassID=522">二期项目</a></li>
+            <li><a href="../ywgk/ywgk-3.asp">投诉监督</a></li>
+            <li><a href="../ywgk/ywgk-4.asp">巡察工作公告</a></li>
+            <li><a href="../glby/glby.asp">鼓励与表扬</a></li>
+          </ul>
+        </li>
+        <li> <a href="../shcs/shcs.asp" >社会慈善</a>
+          <ul>
+            <li><a href="../shcs/shcs1.asp">简介概况</a></li>
+            <li><a href="../shcs/shcs2.asp">合作项目</a></li>
+            <li><a href="../shcs/shcs3.asp">爱心故事</a></li>
+            <li><a href="../shcs/shcs4.asp">新闻要览</a></li>
+            <li><a href="../shcs/shcs5.asp">瑞华慈善</a></li>
+            <li><a href="../shcs/shcs7.asp">党建文化</a></li>
+            <li><a href="../shcs/shcs8.asp">志愿者园地</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="ny-box"><img src="../images/jyzn-p.jpg"></div>
+<div class="w2">
+  <div class="nei-left fl"> 
+    <div class="bit">
+  <h1 class="b_01">就医指南</h1>
+  <p class=" b_02">Medical Guidelines</p>
+</div>
+<div class="subNavBox">
+  <div class="subNav "><a href="https://chinacaring.njch.com.cn/front/gateway/patient-web-front/#/register/depts" target="_blank">预约挂号</a></div>
+  <div class="subNav "><a href="jyzn.asp">专家介绍</a></div>
+  <div class="subNav "><a href="jyzn1.asp">交通指引</a></div>
+  <div class="subNav "><a href="jyzn2.asp">院内布局</a></div>
+  <div class="subNav "><a href="jyzn3-1.asp">预约挂号指南</a></div>
+
+  <div class="subNav "><a href="mzlc-hz.asp">门诊指南</a></div>
+  <div class="subNav "><a href="xse.asp">新生儿转运指南</a></div>
+<!--  <div class="subNav ks-dh"><a href="jyzn5.asp">化验，检查须知</a></div>-->
+  <div class="subNav ks-dh"><a href="zyzn-hz.asp">住院指南</a></div>
+  <div class="subNav ks-dh"><a href="zzzn-hz.asp">转诊指南</a></div>
+
+  <!--<div class="subNav ks-dh"><a href="javascript:void(0);">住院指南及管理</a></div>-->
+ 
+  <div class="subNav ks-dh"><a href="javascript:void(0);">医疗保险指南</a></div>
+  <ul class="navContent" >
+    
+    <li><a href="jyzn10.asp?ClassID=436">基本医疗保险（学生儿童）</a></li>
+    
+    <li><a href="jyzn10.asp?ClassID=446">江苏省儿童统筹医疗保险</a></li>
+    
+    <li><a href="jyzn10.asp?ClassID=447">异地就医</a></li>
+    
+    <li><a href="jyzn10.asp?ClassID=510">医保政策</a></li>
+    
+    <li><a href="jyzn10.asp?ClassID=529">医保工作</a></li>
+    
+    
+  </ul>
+
+</div>
+<script type="text/javascript">
+$(function(){
+$(".subNav").click(function(){
+	$(this).toggleClass("currentDd").siblings(".subNav").removeClass("currentDd")
+	  $(this).toggleClass("currentDt").siblings(".subNav").removeClass("currentDt")
+	  // 修改数字控制速度， slideUp(500)控制卷起速度
+	  $(this).next(".navContent").slideToggle(500).siblings(".navContent").slideUp(500);
+	})	
+})
+</script> 
+  </div>
+  <div class="nei-right fr">
+    <div class="ny-center1">
+      <h1 class="bit fl">交通线路图</h1>
+      <p class="fr"> <a href="../" style="color:#929292">首页</a>　|　就医指南　|　<span style="color:#db5e7c;">交通指引</span> </p>
+      <div class="clear"></div>
+    </div>
+    <div class="Menubox">
+      <ul>
+        <li class="">广州路院区</li>
+        <li class="">河西院区</li>
+        <div class="clear"></div>
+      </ul>
+    </div>
+    <div class="Contentbox">
+      <div class="CbContainer">
+        <div id="map" class="m-h"  style="height:500px;">
+       <img src="../images/map-1.jpg">
+        </div>
+        <div class="xlt">
+          <dl>
+            <dt>火车站或长途汽车站出发</dt>
+            <dd> 
+            <strong>火车站（南京南站）：</strong>乘坐地铁1号线（八卦洲大桥南方向）至珠江路站1号口出，步行483米到达。或乘坐地铁3号线（林场方向），到夫子庙站换乘地铁5号线（方家营方向）至五台山站1号口出，步行256米到达或乘坐6/48/65/91/160/532路公交车至儿童医院站下车。<br>
+            <strong>火车站（南京南）、南京汽车客运站（小红山客运站）：</strong>乘坐地铁1号线（中国药科大学方向）至珠江路站1号口出，步行483米到达。
+          </dd>
+          </dl>
+          <dl>
+            <dt>南京禄口国际机场出发</dt>
+            <dd>
+                  乘坐地铁S1号线（机场线）（南京南站方向），到南京南站换乘地铁1号线（八卦洲大桥南方向）至珠江路站1号口出，步行483米到达。或乘坐地铁S1号线（机场线）（南京南站方向），到吉印大道站换乘地铁5号线至五台山站1号口出，步行256米到达。
+           </dd>
+          </dl>
+          <dl>
+            <dt>市内交通</dt>
+            <dd>
+                 乘坐地铁1号线至珠江路站1号口出，步行483米到达。<br>
+乘坐地铁5号线至五台山站1号口出，步行256米到达。<br>
+乘坐92/109/160/509路公交车至江东南路-友谊街站下车，步行78米到达。或乘坐7/Y7路公交车至宜悦街站下车，步行90米到达。<br>
+乘坐6/48/65/91/160/532/Y17路公交车至儿童医院站下车。
+           </dd>
+          </dl>
+          <dl>
+            <dt>院内定点班车</dt>
+            <dd><strong>广州路院区——河西院区</strong></dd>
+            <dd>乘车地点:3号楼1楼门前；<br>发车时间6:40/7:00/8:30/9:30/13:20/14:30/16:30</dd>
+            <dd><strong>河西院区——广州路院区</strong></dd>
+            <dd>乘车地点:1号楼与2号楼之间南侧；<br>发车时间8:30/10:00/13:20/15:30/17:40/18:00</dd>
+          </dl>
+                   <dl>
+            <dt>停车指南</dt>
+            <dd style="font-weight: bold; font-size:16px; color: #e10000;">河西院区医院内部停车场：</dd>
+            <dd><strong>白天从1号门（江东南路）进入，晚夜间从2号门（友谊街）、3号门（保东路）进入。</strong>前15分钟免费 ，<span style="font-weight: bold; color: #e10000;">白天时段：</span>1.5元/15分钟，白天时段连续停放超过6小时，不超过12小时，按6小时收费。<span style="font-weight: bold; color: #e10000;">夜间时段：</span>1元/小时，夜间时段连续停放超过6小时，不超过12小时，按6小时收费。<br><span style="color: #e10000;">注：如院内停车场车位已满，可去附近临时停车场（沿江东南路左转至友谊街100米处道路左侧）。</span></dd>
+           <br><br>
+            <dd style="font-weight: bold; font-size:16px; color: #e10000;">广州路院区医院内部停车场：</dd>
+            <dd><strong>广州路72号东门进，</strong>前15分钟免费 ，<span style="font-weight: bold; color: #e10000;">白天时段：</span>8:00-20:00：2元/15分钟。<span style="font-weight: bold; color: #e10000;">夜间时段：</span>20:00-08:00：1元/小时。</dd>
+          </dl>
+          <dl>
+        </div>
+      </div>
+      <div class="CbContainer">
+        <div id="map1" class="m-h" style="height:500px;">
+          <img src="../images/map-2.jpg">
+        </div>
+        <div class="xlt">
+			<dl>
+			  <dt>火车站或长途汽车站出发</dt>
+			  <dd>
+ <strong>火车站（南京南站）： </strong>乘坐地铁S3号线（宁和线）（高家冲方向）至平良大街站4号口出，步行481米到达。<br>
+ <strong>火车站（南京南）、南京汽车客运站（小红山客运站）： </strong>乘坐地铁1号线（中国药科大学方向），到新街口站换乘地铁2号线（鱼嘴方向）至元通站4号口出，乘坐B61河西儿童医院站到达院内。或乘坐地铁3号线（秣周东路方向），到大行宫站换乘地铁2号线（鱼嘴方向）至元通站4号口出，乘坐B61河西儿童医院站到达院内。
+                                               </dd>
+			</dl>
+		  <dl>
+		              <dt>南京禄口国际机场出发</dt>
+		              <dd>乘坐地铁S1号线（机场线）（南京南站方向），到南京南站换乘地铁S3号线（宁和线）（高家冲方向）至平良大街站4号口出，步行481米到达。<br>
+乘坐机场巴士2号线（河西线），到新华传媒大厦站换乘有轨电车1号线至友谊街站下车，步行90米到达。 </dd>
+		            </dl>
+          <dl>
+            <dt>市内交通</dt>
+            <dd>
+               乘坐地铁S3号线（宁和线）至平良大街站4号口出，步行481米到达。<br>
+乘坐地铁2号线至元通站4号口出，乘坐B61河西儿童医院站到达院内。<br>
+乘坐地铁7号线至永初站2号口出，沿友谊街步行1.2公里到达。<br>
+乘坐有轨电车1号线至友谊街站下车，步行90米到达。<br>
+乘坐92/109/160/509路公交车至江东南路-友谊街站下车，步行78米到达，或乘坐7/Y7路公交车至宜悦街站下车，步行90米到达。
+           </dd>
+          </dl>
+
+          <dl>
+            <dt>院内定点班车</dt>
+
+            <dd><strong>广州路院区——河西院区</strong></dd>
+            <dd>乘车地点:3号楼1楼门前；<br>发车时间6:40/7:00/8:20/9:30/13:30/14:30/16:30</dd>
+            <dd><strong>河西院区——广州路院区</strong></dd>
+            <dd>乘车地点:1号楼与2号楼之间南侧；<br>发车时间8:30/10:00/13:20/15:30/17:40/18:00</dd>
+          </dl>
+                    <dl>
+            <dt>停车指南</dt>
+            <dd style="font-weight: bold; font-size:16px; color: #e10000;">河西院区医院内部停车场：</dd>
+            <dd><strong>白天从1号门（江东南路）进入，晚夜间从2号门（友谊街）、3号门（保东路）进入。</strong>前15分钟免费 ，<span style="font-weight: bold; color: #e10000;">白天时段：</span>1.5元/15分钟，白天时段连续停放超过6小时，不超过12小时，按6小时收费。<span style="font-weight: bold; color: #e10000;">夜间时段：</span>1元/小时，夜间时段连续停放超过6小时，不超过12小时，按6小时收费。<br><span style="color: #e10000;">注：如院内停车场车位已满，可去附近临时停车场（沿江东南路左转至友谊街100米处道路左侧）。</span></dd>
+           <br><br>
+            <dd style="font-weight: bold; font-size:16px; color: #e10000;">广州路院区医院内部停车场：</dd>
+            <dd><strong>广州路72号东门进，</strong>前15分钟免费 ，<span style="font-weight: bold; color: #e10000;">白天时段：</span>8:00-20:00：2元/15分钟。<span style="font-weight: bold; color: #e10000;">夜间时段：</span>20:00-08:00：1元/小时。</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <script>
+      $('.Menubox li').mouseenter(function () {
+         $(this).addClass('hover').siblings().removeClass();
+         $('.CbContainer').eq($(this).index()).show().siblings().hide();
+      }).eq(0).trigger('mouseenter');
+  </script> 
+  </div>
+  <div class="clear"></div>
+</div>
+
+<div class="foot">
+<div class="fg"></div>
+<div class="wrap foot1" style="position:relative">
+    <p>广州路院区：南京市鼓楼区广州路72号　河西院区：南京市建邺区江东南路8号 <br>南京儿童医院版权所有@2008-2019 www.njch.com.cn All rights reserved 备案号：<a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener noreferrer">苏ICP备05036229号-1</a><br> <a href="https://beian.mps.gov.cn/#/query/websearch?code=32010502011205" rel="noreferrer" target="_blank"><img src="../images/ga.png">  苏公网安备32010502011205号</a ></p>
+    <div style=" position:absolute;width:56px; height:68px; right:0 ;top:0; margin-top:20px;"><script type="text/javascript">document.write(unescape("%3Cspan id='_ideConac' %3E%3C/span%3E%3Cscript  src='https://dcs.conac.cn/js/11/173/0000/60491665/CA111730000604916650001.js' type='text/javascript'%3E%3C/script%3E"));</script></div>
+    <p class="f1 fr" style="display:none;">南京儿童医院版权所有@2008-2019 www.njch.com.cn All rights reserved<br>
+      <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener noreferrer">备案号：苏ICP备05036229号-1</a> </p>
+    <div class="clear"></div>
+  </div>
+</div>
+<script>
+  $(window).load(function () {
+    $(".mobile-inner-header-icon").click(function(){
+      $(this).toggleClass("mobile-inner-header-icon-click mobile-inner-header-icon-out");
+      $(".mobile-inner-nav").slideToggle(250);
+    });
+    $(".mobile-inner-nav a").each(function( index ) {
+      $( this ).css({'animation-delay': (index/10)+'s'});
+    });
+  });
+  </script>
+  <script type="text/javascript">
+$(function(){
+$(".subNav1").click(function(){
+      $(this).toggleClass("currentDd1").siblings(".subNav1").removeClass("currentDd1")
+      $(this).toggleClass("currentDt1").siblings(".subNav1").removeClass("currentDt1")
+      
+      // 修改数字控制速度， slideUp(500)控制卷起速度
+      $(this).next(".navContent1").slideToggle(500).siblings(".navContent1").slideUp(500);
+  })  
+})
+</script>
+<script  type="text/javascript"> 
+$(document).ready(function(){
+	
+	$("#navul > li").not(".navhome").hover(function(){
+		$(this).addClass("navmoon");
+	},function(){
+		$(this).removeClass("navmoon");
+	});
+});
+</script>
+<script src="https://www.njch.com.cn/js/wow.min.js"></script> 
+<script>
+if (!(/msie [6|7|8|9]/i.test(navigator.userAgent))){
+  var wow = new WOW({
+    boxClass: 'wow',
+    animateClass: 'animated',
+    offset: 70,
+    mobile: true,
+    live: true
+});
+wow.init();
+};
+</script>
+<!--<script>
+window.onload = function(){
+ //屏蔽键盘事件
+ document.onkeydown = function (){
+     var e = window.event || arguments[0];
+    //F12
+     if(e.keyCode == 123){
+         return false;
+     //Ctrl+Shift+I
+    }else if((e.ctrlKey) && (e.shiftKey) && (e.keyCode == 73)){
+         return false;
+     //Shift+F10
+    }else if((e.shiftKey) && (e.keyCode == 121)){
+         return false;
+    //Ctrl+U
+     }else if((e.ctrlKey) && (e.keyCode == 85)){
+         return false;
+     }else if((e.ctrlKey) && (e.keyCode == 67)){
+         return false;
+     }else if((e.ctrlKey) && (e.keyCode == 17)){
+         return false;
+     }
+};
+ //屏蔽鼠标右键
+     document.oncontextmenu = function (){
+         return false;
+     }
+     
+     //屏蔽鼠标拖拽
+         window.ondragstart = function () {
+			 return false;
+		}
+ } 
+</script>--> 
+<script type="text/javascript">
+            $(function () {
+                ShowMap('118.785849,32.056957', '南京医科大学附属南京儿童医院', '南京市鼓楼区广州路72号', '025-83117500', '025-83117500', '20');
+            })
+            function getInfo(id) {
+                $.ajax({
+                    type: "POST",
+                    url: "WebUserControl/Contact/GetInfo.ashx",
+                    cache: false,
+                    async: false,
+                    data: { ID: id },
+                    success: function (data) {
+                        data = eval(data);
+                        var length = data.length;
+                        if (length > 0) {
+                            ShowMap(data[0]["Image"], data[0]["NewsTitle"], data[0]["Address"], data[0]["Phone"], data[0]["NewsTags"], data[0]["NewsNum"]);
+                        }
+                    }
+                });
+            }
+            function ShowMap(zuobiao, name, addrsee, phone, chuanzhen, zoom) {
+                var arrzuobiao = zuobiao.split(',');
+                var map = new BMap.Map("allmap");
+                map.centerAndZoom(new BMap.Point(arrzuobiao[0], arrzuobiao[1]), zoom);
+                map.addControl(new BMap.NavigationControl());
+                var marker = new BMap.Marker(new BMap.Point(arrzuobiao[0], arrzuobiao[1]));
+                map.addOverlay(marker);
+                var infoWindow = new BMap.InfoWindow('<p style="color: #f7931e;font-size:14px;">' + name + '</p><p>地址：' + addrsee + '</p><p>电话：' + phone + '</p>');
+                marker.addEventListener("click", function () {
+                    this.openInfoWindow(infoWindow);
+                });
+                marker.openInfoWindow(infoWindow);
+                map.enableScrollWheelZoom();//启动鼠标滚轮缩放地图
+
+            }
+			
+			$(function () {
+                ShowMap1('118.713952,31.989001', '南京医科大学附属南京儿童医院', '南京市建邺区江东南路8号', '025-83116969', '025-83116969', '20');
+            })
+            function getInfo(id) {
+                $.ajax({
+                    type: "POST",
+                    url: "WebUserControl/Contact/GetInfo.ashx",
+                    cache: false,
+                    async: false,
+                    data: { ID: id },
+                    success: function (data) {
+                        data = eval(data);
+                        var length = data.length;
+                        if (length > 0) {
+                            ShowMap1(data[0]["Image"], data[0]["NewsTitle"], data[0]["Address"], data[0]["Phone"], data[0]["NewsTags"], data[0]["NewsNum"]);
+                        }
+                    }
+                });
+            }
+            function ShowMap1(zuobiao, name, addrsee, phone, chuanzhen, zoom) {
+                var arrzuobiao = zuobiao.split(',');
+                var map = new BMap.Map("allmap1");
+                map.centerAndZoom(new BMap.Point(arrzuobiao[0], arrzuobiao[1]), zoom);
+                map.addControl(new BMap.NavigationControl());
+                var marker = new BMap.Marker(new BMap.Point(arrzuobiao[0], arrzuobiao[1]));
+                map.addOverlay(marker);
+                var infoWindow = new BMap.InfoWindow('<p style="color: #f7931e;font-size:14px;">' + name + '</p><p>地址：' + addrsee + '</p><p>电话：' + phone + '</p>');
+                marker.addEventListener("click", function () {
+                    this.openInfoWindow(infoWindow);
+                });
+                marker.openInfoWindow(infoWindow);
+                map.enableScrollWheelZoom();//启动鼠标滚轮缩放地图
+
+            }
+        </script>
+</body>
+</html>

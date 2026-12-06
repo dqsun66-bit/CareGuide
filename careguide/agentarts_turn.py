@@ -192,6 +192,24 @@ def _route_answer(result):
 
 def _knowledge_answer(result):
     """Present retrieved excerpts without exposing backend/debug envelopes."""
+    from datetime import date, datetime
+
+    def source_date(value, *, timestamp=False):
+        if not isinstance(value, str) or len(value) > 32:
+            return None
+        pattern = r'[0-9]{4}-[0-9]{2}-[0-9]{2}'
+        if timestamp:
+            pattern += (r'T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]'
+                        r'(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])')
+        if not re.fullmatch(pattern, value):
+            return None
+        try:
+            if timestamp:
+                return datetime.fromisoformat(value.replace('Z', '+00:00')).date().isoformat()
+            return date.fromisoformat(value).isoformat()
+        except ValueError:
+            return None
+
     unavailable = '知识资料服务暂不可用，请稍后重试；本轮未获取到可用资料。'
     if not isinstance(result, dict) or not isinstance(result.get('results'), list):
         return unavailable
@@ -224,6 +242,18 @@ def _knowledge_answer(result):
             lines.append(f"[查看来源]({quote(url, safe=':/?=&%+#@;,~!$*-._')})")
         else:
             lines.append('该条资料未提供可用来源链接，请向院方核对。')
+        scope = item.get('scope')
+        if (isinstance(scope, dict) and isinstance(item.get('source'), dict)
+                and all(isinstance(scope.get(key), str) and scope[key]
+                        for key in ('hospital_id', 'campus_id', 'category'))):
+            published = source_date(source.get('published_at'))
+            reviewed = source_date(source.get('reviewed_at'), timestamp=True)
+            deadline = source_date(source.get('valid_until'))
+            lines.append('；'.join((
+                f'来源发布：{published}' if published else '发布日期未标注',
+                f"资料复核：{reviewed or '未标注'}",
+                f"资料复核期限：{deadline or '未标注'}",
+            )))
         if citation.get('review_status') == 'open_dataset_unreviewed':
             lines.append('资料层级：开放研究数据，未经临床审核。')
     if not lines:
@@ -431,8 +461,10 @@ def _guide_reference(query):
     if not _HOSPITAL_REFERENCE.search(query):
         return False
     remainder = _HOSPITAL_REFERENCE.sub('', query)
-    return (bool(re.search(r'挂号|预约|材料|证件|携带|带什么|取号|退号|报告查询', remainder))
-            and not re.search(r'医院|院区|路|街|巷|大道|地址|门牌|不是|不去|不要|不用|不需要|不想|取消查询|如果|假如|模拟|合成', remainder))
+    return (bool(re.search(r'挂号|预约|材料|证件|携带|带什么|取号|退号|报告查询|'
+                           r'(?:查询|查看|查)(?:检验|检查)?报告|'
+                           r'(?:检验|检查)?报告(?:怎么|如何)(?:查询|查看|查)', remainder))
+            and not re.search(r'医院|院区|路|街|巷|大道|地址|门牌|不是|不去|不要|不用|不需要|不想|取消查询|如果|假如|假设|模拟|合成', remainder))
 
 
 def _registration_answer(result):

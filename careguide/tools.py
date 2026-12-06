@@ -77,7 +77,7 @@ DESCRIPTIONS = {
 HOSPITAL_SECTION_CATEGORIES = {
     'channels': {'appointment', 'contact'},
     'process': {'appointment', 'visit_preparation'},
-    'materials': {'visit_preparation', 'appointment'},
+    'materials': {'visit_preparation'},
     'cancellation': {'appointment'},
     'followup': {'report', 'contact'},
     'all': None,
@@ -297,10 +297,13 @@ class MedicalToolRegistry:
         # Colloquial registration questions can split 挂号 around a hospital or doctor.
         if re.search(r'挂[^，。！？,!?\n]{1,48}?(?:的号|专家号|普通号|门诊号)', query):
             inferred_categories.add('appointment')
-        categories = (
-            inferred_categories if section_categories is None
-            else section_categories | inferred_categories
-        ) or None
+        if args.section == 'materials':
+            categories = section_categories
+        else:
+            categories = (
+                inferred_categories if section_categories is None
+                else section_categories | inferred_categories
+            ) or None
         search = self.hospital_knowledge.search_with_report(
             query,
             hospital.hospital_id,

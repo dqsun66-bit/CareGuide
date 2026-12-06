@@ -21,6 +21,11 @@ from pydantic import (
 )
 
 
+_HOSPITAL_ID_BODY = r"(?:js_[a-z]+|ah_hefei)_[0-9]{3}"
+HOSPITAL_ID_PATTERN = rf"^{_HOSPITAL_ID_BODY}$"
+CAMPUS_ID_PATTERN = rf"^{_HOSPITAL_ID_BODY}_[a-z0-9_]+$"
+
+
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -107,14 +112,14 @@ def _validate_public_https(value: str) -> str:
 
 
 class Campus(StrictModel):
-    campus_id: str = Field(pattern=r"^js_[a-z]+_[0-9]{3}_[a-z0-9_]+$")
+    campus_id: str = Field(pattern=CAMPUS_ID_PATTERN)
     official_name: str = Field(min_length=1)
     address: str = Field(min_length=5)
     address_source_id: str = Field(min_length=1)
 
 
 class Hospital(StrictModel):
-    hospital_id: str = Field(pattern=r"^js_[a-z]+_[0-9]{3}$")
+    hospital_id: str = Field(pattern=HOSPITAL_ID_PATTERN)
     official_name: str = Field(min_length=2)
     aliases: tuple[str, ...] = ()
     city: str = Field(min_length=2)
@@ -150,8 +155,8 @@ class Hospital(StrictModel):
 
 class Source(StrictModel):
     source_id: str = Field(min_length=1)
-    hospital_id: str = Field(pattern=r"^js_[a-z]+_[0-9]{3}$")
-    campus_id: str | None = None
+    hospital_id: str = Field(pattern=HOSPITAL_ID_PATTERN)
+    campus_id: str | None = Field(default=None, pattern=CAMPUS_ID_PATTERN)
     title: str = Field(min_length=2)
     url: str
     source_tier: SourceTier
@@ -239,8 +244,8 @@ class RecordProvenance(StrictModel):
 
 class KnowledgeRecord(StrictModel):
     document_id: str = Field(min_length=1)
-    hospital_id: str = Field(pattern=r"^js_[a-z]+_[0-9]{3}$")
-    campus_id: str
+    hospital_id: str = Field(pattern=HOSPITAL_ID_PATTERN)
+    campus_id: str = Field(pattern=CAMPUS_ID_PATTERN)
     city: str = Field(min_length=2)
     category: Category
     title: str = Field(min_length=2)
@@ -318,8 +323,12 @@ class VerificationEntry(StrictModel):
 
 
 class CorpusManifest(StrictModel):
-    version: Literal["jiangsu-hospitals-v1", "jiangsu-hospitals-v2"]
-    stage: Literal["pilot_taizhou_3_of_15", "expanded_core_15_of_15"]
+    version: Literal[
+        "jiangsu-hospitals-v1", "jiangsu-hospitals-v2", "jiangsu-hefei-hospitals-v3"
+    ]
+    stage: Literal[
+        "pilot_taizhou_3_of_15", "expanded_core_15_of_15", "official_evidence_expansion"
+    ]
     built_at: datetime
     hospital_count: int = Field(ge=0)
     source_count: int = Field(ge=0)

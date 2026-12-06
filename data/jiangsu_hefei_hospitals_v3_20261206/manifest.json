@@ -1,0 +1,15 @@
+{
+  "version": "jiangsu-hefei-hospitals-v3",
+  "stage": "official_evidence_expansion",
+  "built_at": "2026-12-06T00:48:43.301193+08:00",
+  "hospital_count": 17,
+  "source_count": 88,
+  "record_count": 99,
+  "verification_count": 157,
+  "files": {
+    "hospitals.json": "b5c7f57c969713ea23a050c6aee8b0a0531fedee080b4ff2b1ce83bb6114bfa9",
+    "sources.json": "54d0a063cbe433941ba67d2ce985ef283f92c37dd3adf8eecbd6f35bf4078a84",
+    "records.json": "3c4ccb502d8a4d1b6cb39f5afa35e80edae8f3d5b4e5afc04343b90afee4fc0e",
+    "verification.json": "9ce1ba8287ba9cfee6eb4e1e5b20c2705bd5b4af3e50e5a9d00877bbc096935f"
+  }
+}

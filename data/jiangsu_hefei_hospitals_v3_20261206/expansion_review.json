@@ -1,0 +1,351 @@
+{
+  "reviewer": "Codex 来源逐条核验与院区范围复核",
+  "reviewed_at": "2026-12-06T00:47:55.006668+08:00",
+  "valid_until": "2027-01-05",
+  "research_sha256": {
+    "east-reviewed-research.json": "aafcd7513a90da1fb864adda2b4f2f8fe29f1b037f5281ae16842909cc70b399",
+    "hefei-reviewed-research.json": "dd7d8c4f4fcc74bfb5d1775c28528fae694141afb1b1cb0ab95b661e994107de",
+    "nanjing-taizhou-reviewed-research.json": "ffad90d464f46011689eb9f0ace4971f44c09287f8cfc66b048fb1ae4083a4ec"
+  },
+  "approved_facts": [
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 0,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 1,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 2,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 3,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 4,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 5,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 6,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 7,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 8,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 9,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 10,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 11,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 12,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 13,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 14,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 15,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 16,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 17,
+      "fact_index": 0
+    },
+    {
+      "research_file": "east-reviewed-research.json",
+      "source_index": 18,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 0,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 1,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 2,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 3,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 4,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 5,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 6,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 7,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 8,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 9,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 10,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 11,
+      "fact_index": 0
+    },
+    {
+      "research_file": "hefei-reviewed-research.json",
+      "source_index": 12,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 0,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 0,
+      "fact_index": 1
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 1,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 1,
+      "fact_index": 1
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 1,
+      "fact_index": 2
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 1,
+      "fact_index": 3
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 2,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 3,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 3,
+      "fact_index": 1
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 4,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 4,
+      "fact_index": 1
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 4,
+      "fact_index": 2
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 4,
+      "fact_index": 3
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 5,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 6,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 7,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 8,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 9,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 10,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 11,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 12,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 13,
+      "fact_index": 0
+    },
+    {
+      "research_file": "nanjing-taizhou-reviewed-research.json",
+      "source_index": 14,
+      "fact_index": 0
+    }
+  ],
+  "hospital_decisions": [
+    {
+      "hospital_id": "js_nanjing_001",
+      "grade_source_url": null,
+      "address_source_url": null,
+      "approved_domains": [
+        "mbapp.jsph.org.cn"
+      ]
+    },
+    {
+      "hospital_id": "js_nanjing_004",
+      "grade_source_url": null,
+      "address_source_url": null,
+      "approved_domains": [
+        "www.jshtcm.com"
+      ]
+    },
+    {
+      "hospital_id": "js_suzhou_002",
+      "grade_source_url": null,
+      "address_source_url": null,
+      "approved_domains": [
+        "www.sdfey.com"
+      ]
+    },
+    {
+      "hospital_id": "js_wuxi_002",
+      "grade_source_url": null,
+      "address_source_url": null,
+      "approved_domains": [
+        "www.wxtcm.com"
+      ]
+    },
+    {
+      "hospital_id": "ah_hefei_001",
+      "grade_source_url": "https://www.ahslyy.com.cn/col5/index",
+      "address_source_url": "https://www.ahslyy.com.cn/col5/index",
+      "approved_domains": [
+        "www.ahslyy.com.cn"
+      ]
+    },
+    {
+      "hospital_id": "ah_hefei_002",
+      "grade_source_url": "https://www.ayfy.com/yyjs/yygk.htm",
+      "address_source_url": "https://www.ayfy.com/yyjs/yygk.htm",
+      "approved_domains": [
+        "www.ayfy.com"
+      ]
+    }
+  ],
+  "retire_records": [
+    {
+      "document_id": "js_suzhou_002_service_v2",
+      "reason": "政府院内导航/床旁结算试点不是患者就诊材料，将其从材料检索正式库剔除；原版保留。"
+    },
+    {
+      "document_id": "js_wuxi_002_service_v2",
+      "reason": "政府支付服务整改记录不是就诊材料依据，将其从材料检索正式库剔除；原版保留。"
+    }
+  ],
+  "approved_fact_count": 55,
+  "selected_source_count": 47,
+  "base_manifest_sha256": "d1dcf6699673d1262da00907bd8ee26899ed836179fa1436934e84d574032c45",
+  "validity_note": "valid_until is the verifier's recheck deadline, not an official policy expiry; unknown publication dates remain null"
+}

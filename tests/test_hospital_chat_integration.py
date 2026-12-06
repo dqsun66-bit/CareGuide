@@ -133,7 +133,7 @@ def assert_official_scoped(answer):
     assert "来源：https://" in answer["response"]
 
 
-def test_chat_returns_official_appointment_materials(registry):
+def test_chat_does_not_present_registration_channels_as_missing_materials(registry):
     answer = run_chat(
         registry,
         "泰州市人民医院怎么挂号，需要带什么？",
@@ -141,6 +141,20 @@ def test_chat_returns_official_appointment_materials(registry):
         top_k=10,
     )
 
+    # The frozen Taizhou source confirms a WeChat channel, not a document list.
+    assert answer["workflow_status"] == "not_covered"
+    assert answer["evidence"] == []
+    assert answer["side_effects"] == []
+    assert "未覆盖" in answer["response"]
+
+
+def test_chat_still_returns_official_registration_channels(registry):
+    answer = run_chat(
+        registry,
+        "泰州市人民医院怎么挂号？",
+        section="channels",
+        top_k=10,
+    )
     assert_official_scoped(answer)
     assert len(answer["evidence"]) <= 5
 

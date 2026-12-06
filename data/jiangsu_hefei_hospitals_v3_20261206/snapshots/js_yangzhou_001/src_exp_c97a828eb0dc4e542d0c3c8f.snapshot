@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en" oncontextmenu="doNothing()">
+<head><script src="/formvalidator/config.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+ <meta name="apple-mobile-web-app-capable" content="yes" />
+ <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+ <meta name="viewport" content="user-scalable=no, width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+     <meta property="og:image" content="https://www.yzsbh.com/Content/Areas/Common/images/logo/wxShare.jpg" />
+
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+<meta name="applicable-device" content="pc,mobile" />
+<title>
+门诊就诊须知-江苏省苏北人民医院
+</title><script src="/formvalidator/shadowlib.js"></script>
+<meta name="keywords" content="江苏省苏北人民医院主站,江苏省苏北人民医院,苏北人民医院,江苏人民医院,扬州大学医学院附属医院" />
+<meta name="description" content="尊敬的患者朋友：感谢您对我院的信任，为了方便您顺利就诊，节约等候时间，现将门诊就诊相关注意事项介绍如下：1、预约挂号我院" />
+
+	
+	<link href="/Content/Areas/News/css/ChuMoPing.css" rel="stylesheet" type="text/css" />
+ <!--组件依赖css begin-->
+ <!--皮肤文件，若不使用该皮肤，可以不加载-->
+ <!--组件依赖css end-->
+ 
+	<style>
+		.close{
+		  display: none;width: 50px;height: 50px;position: fixed;right: 20px;top: 20px;background: url(/Sites/Uploaded/UserUpLoad/20210513/20210513143122.png) no-repeat center;cursor: pointer;opacity: 0.6;
+		}
+		.close:hover{opacity: 1;}
+		/* .article_iframe{visibility: hidden;position: fixed;top: 20%;left: 50%;width: 90%;height: 600px;transform: translate(-50%, -50%);} */
+		</style>
+
+ <script src="/Scripts/jquery.min.js" type="text/javascript"></script>
+
+  
+
+ <script type="text/javascript">
+	function doNothing(){
+	 window.event.returnValue=false;
+	 return false;
+	};
+	</script>
+ <script type="text/javascript">
+ $(document).ready(function () {
+ var bodyheight = $(window).height();
+ var topvalue = $(".header").height();
+ var footerhieght = $("#foot_Content").height();
+ $("#main").css("min-height", bodyheight - topvalue - footerhieght);
+
+
+ //底部菜单个数判断个数   
+
+ var lengtH = $(".yuyue_footer ul li").length;
+
+ if (lengtH == 3) {
+ $(".yuyue_footer ul").addClass("list3");
+ } else if (lengtH == 2) {
+ $(".yuyue_footer ul").addClass("list2");
+ }
+ }); 
+ </script>
+ 
+ 
+	<script src="/Content/Areas/Common/scripts/feny.js" type="text/javascript"></script>
+
+</head>
+<body ondragstart="return false">
+ <section id="main">
+		<div class="main_left">
+		 	
+		   <div class="mainl_top">
+				<a href="/Html/Special/Home.html" class="logo"><img src="/Content/Areas/News/images/ChuMoPing/logo.png"></a>
+				<a href="javascript:void(0)" class="lxdh"><img src="/Sites/Uploaded/UserUpLoad/20190517/20190517133820.png"></a>
+				<a href="javascript:void(0)" class="wenx"><img src="/Content/Areas/News/images/ChuMoPing/cmp_erwm.png"></a>
+			</div>
+			<div class="clearit"></div>
+		   
+		   <div class="conn_q">
+		  	
+
+<section class="chumo_cont">
+		<h3 class="at_columnHead"><a href="javascript:history.go(-1)">返回上一步</a></h3>
+	<h1 class="at_title">门诊就诊须知</h1>
+	<article class="description" id="zoom">
+		<p style="margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0;line-height:19px;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 13px"><span style="font-family:宋体"></span></span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:28px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px"></span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:28px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">尊敬的患者朋友：</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">感谢您对我院的信任，为</span><span style="font-family: 宋体;font-size: 16px">了方便</span><span style="font-family: 宋体;font-size: 16px">您顺利</span><span style="font-family: 宋体;font-size: 16px">就诊</span><span style="font-family: 宋体;font-size: 16px">，节约</span><span style="font-family: 宋体;font-size: 16px">等候</span><span style="font-family: 宋体;font-size: 16px">时间，现将门诊</span><span style="font-family: 宋体;font-size: 16px">就诊相关</span><span style="font-family: 宋体;font-size: 16px">注意事项介绍如下：</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">1、</span><span style="font-family: 宋体;font-size: 16px">预约挂号</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;text-indent:32px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">我院已开通互联网医院，所有号源提前</span><span style="font-family: 宋体;font-size: 16px">28天开放预约。</span><span style="font-family: 宋体;font-size: 16px">就诊前请先关注苏北人民医院互联网医院微信小程序根据提示实名制填写就诊人员信息，绑定</span><span style="font-family: 宋体;font-size: 16px">电子健康卡</span><span style="font-family: 宋体;font-size: 16px"><span style="font-family:宋体">、选择</span><span style="font-family:宋体">“线下预约挂号”并</span></span><span style="font-family: 宋体;font-size: 16px">缴费</span><span style="font-family: 宋体;font-size: 16px">。就诊当天根据预约时间提前</span><span style="font-family: 宋体;font-size: 16px">15--20</span><span style="font-family: 宋体;font-size: 16px">分钟至诊区</span><span style="font-family: 宋体;font-size: 16px">扫电子</span><span style="font-family: 宋体;font-size: 16px">健康卡</span><span style="font-family: 宋体;font-size: 16px">码或刷健康卡</span><span style="font-family: 宋体;font-size: 16px">签到</span><span style="font-family: 宋体;font-size: 16px">，无需过早等候。</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;text-indent:32px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">无智能手机者可选择电话预约</span><span style="font-family: 宋体;font-size: 16px">87373114或院内自助机预约，现场办理健康卡、</span><span style="font-family: 宋体;font-size: 16px">取号</span><span style="font-family: 宋体;font-size: 16px">，</span><span style="font-family: 宋体;font-size: 16px">按预约时间提前</span><span style="font-family: 宋体;font-size: 16px">15--20</span><span style="font-family: 宋体;font-size: 16px">分钟</span><span style="font-family: 宋体;font-size: 16px">诊区刷卡签到</span><span style="font-family: 宋体;font-size: 16px">。</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;text-indent:32px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px"><span style="font-family:宋体">如您有特殊原因不能来院就诊，请提前一天致电</span><span style="font-family:宋体">87373114（工作时间）取消预约。过时签到或未及时取消预约视为爽约，若累计3次及以上，半年内将不能再预约就诊，只能当天在人工窗口挂号。</span></span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">2</span><span style="font-family: 宋体;font-size: 16px">、</span><span style="font-family: 宋体;font-size: 16px">候诊：</span><span style="font-family: 宋体;font-size: 16px">过号、错时、检查后的患者，请至分诊台旁的签到机进行二次刷卡排号。因每位患者看诊时间不一致，</span><span style="font-family: 宋体;font-size: 16px">请耐心等候</span><span style="font-family: 宋体;font-size: 16px">叫号</span><span style="font-family: 宋体;font-size: 16px">看诊</span><span style="font-family: 宋体;font-size: 16px"><span style="font-family:宋体">。为保证医疗质量，保护患者隐私，每间诊室保持</span><span style="font-family:宋体">“一医一患”。</span></span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">3</span><span style="font-family: 宋体;font-size: 16px">、</span><span style="font-family: 宋体;font-size: 16px">检查：</span><span style="font-family: 宋体;font-size: 16px">微信登录互联网医院，先点击门诊</span><span style="font-family: 宋体;font-size: 16px">缴费</span><span style="font-family: 宋体;font-size: 16px">，再点击检查自助预约。无智能手机者至自助机或窗口缴费</span><span style="font-family: 宋体;font-size: 16px">持健康卡</span><span style="font-family: 宋体;font-size: 16px">到门诊</span><span style="font-family: 宋体;font-size: 16px">一楼</span><span style="font-family: 宋体;font-size: 16px">大厅西南区检查服务中心预约，并按导检单提示</span><span style="font-family: 宋体;font-size: 16px">内容</span><span style="font-family: 宋体;font-size: 16px">至相应科室检查。</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">4</span><span style="font-family: 宋体;font-size: 16px">、检验：</span><span style="font-family: 宋体;font-size: 16px">微信登录互联网医院，点击门诊</span><span style="font-family: 宋体;font-size: 16px">缴费</span><span style="font-family: 宋体;font-size: 16px">。</span><span style="font-family: 宋体;font-size: 16px">无智能手机者自助机或窗口缴费</span><span style="font-family: 宋体;font-size: 16px">持健康卡到医技三楼临检中心进行化验检查。</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">5</span><span style="font-family: 宋体;font-size: 16px">、检验、检查结果查取：</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">请</span><span style="font-family: 宋体;font-size: 16px">在各楼层自助报告机</span><span style="font-family: 宋体;font-size: 16px">扫电子</span><span style="font-family: 宋体;font-size: 16px">健康卡</span><span style="font-family: 宋体;font-size: 16px">码或刷健康卡（无智能手机）</span><span style="font-family: 宋体;font-size: 16px">打印报告，</span><span style="font-family: 宋体;font-size: 16px">特殊情况可至</span><span style="font-family: 宋体;font-size: 16px">医技楼三楼</span><span style="font-family: 宋体;font-size: 16px">抽血取号处人工吧台</span><span style="font-family: 宋体;font-size: 16px">。</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">6</span><span style="font-family: 宋体;font-size: 16px">、门诊病历、电子发票打印：</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">请</span><span style="font-family: 宋体;font-size: 16px">在门诊一楼大厅</span><span style="font-family: 宋体;font-size: 16px">西北侧</span><span style="font-family: 宋体;font-size: 16px">和门诊</span><span style="font-family: 宋体;font-size: 16px">2</span><span style="font-family: 宋体;font-size: 16px">-5楼南区，通过自助综合打印</span><span style="font-family: 宋体;font-size: 16px">机</span><span style="font-family: 宋体;font-size: 16px">，</span><span style="font-family: 宋体;font-size: 16px">扫电子</span><span style="font-family: 宋体;font-size: 16px">健康卡</span><span style="font-family: 宋体;font-size: 16px">码或刷健康卡（无智能手机）</span><span style="font-family: 宋体;font-size: 16px">，打印门诊病历、电子发票。</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">7</span><span style="font-family: 宋体;font-size: 16px">、如需线上复诊，您可选择苏北人民医院互联网医院</span><span style="font-family: 宋体;font-size: 16px">诊疗</span><span style="font-family: 宋体;font-size: 16px">：微信登录</span><span style="font-family: 宋体;font-size: 16px">互联网医院</span><span style="font-family: 宋体;font-size: 16px">，</span><span style="font-family: 宋体;font-size: 16px"><span style="font-family:宋体">首页点击</span><span style="font-family:宋体">“</span></span><span style="font-family: 宋体;font-size: 16px">音视频问诊</span><span style="font-family: 宋体;font-size: 16px">”</span><span style="font-family: 宋体;font-size: 16px">（可在线复诊、预约检查、开化验单、开药到家）等便捷服务。</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">8</span><span style="font-family: 宋体;font-size: 16px">、如需住院，医生开具住院手续，</span><span style="font-family: 宋体;font-size: 16px">至</span><span style="font-family: 宋体;font-size: 16px">门诊一楼大厅入院服务中心办理相关手续。</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">9</span><span style="font-family: 宋体;font-size: 16px"><span style="font-family:宋体">、谨防医托，避免上当受骗。就诊过程中您有任何需求可咨询诊区或门诊诊疗服务中心工作人员，也可通过</span><span style="font-family:宋体">87373114电话咨询。</span></span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">1</span><span style="font-family: 宋体;font-size: 16px">0</span><span style="font-family: 宋体;font-size: 16px">、</span><a href="http://www.yzsbh.com/Html/News/Articles/69.html"></a><a href="http://www.yzsbh.com/Html/News/Articles/69.html" title="分享到QQ空间"></a><a href="http://www.yzsbh.com/Html/News/Articles/69.html" title="分享到新浪微博"></a><a href="http://www.yzsbh.com/Html/News/Articles/69.html" title="分享到腾讯微博"></a><a href="http://www.yzsbh.com/Html/News/Articles/69.html" title="分享到人人网"></a><a href="http://www.yzsbh.com/Html/News/Articles/69.html" title="分享到微信"></a><span style="font-family: 宋体;font-size: 16px">门诊作息时间</span><span style="font-family: 宋体;font-size: 16px">（全年）</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">总院：</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:28px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px"><span style="font-family:宋体">上午：</span><span style="font-family:宋体">07:45</span></span><span style="font-family: 宋体;font-size: 16px">—</span><span style="font-family: 宋体;font-size: 16px">11:45</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:28px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px"><span style="font-family:宋体">下午：</span><span style="font-family:宋体">14:00</span></span><span style="font-family: 宋体;font-size: 16px">—</span><span style="font-family: 宋体;font-size: 16px">17:30</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:28px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%"><span style="font-family: 宋体;font-size: 16px">开发区分院：</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:26px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">上午：</span><span style="font-family: 宋体;font-size: 16px">8:00—11:45 、下午：13:30—17:00</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;text-indent:32px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">11、</span><span style="font-family: 宋体;font-size: 16px">门诊挂号</span><span style="font-family: 宋体;font-size: 16px">停止</span><span style="font-family: 宋体;font-size: 16px">时间</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:28px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style="font-family: 宋体;font-size: 16px">总院：</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:28px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%"><span style="font-family: 宋体;font-size: 16px;background: rgb(255, 255, 255)"><span style="font-family:宋体">上午：</span><span style="font-family:宋体">11:</span></span><span style="font-family: 宋体;font-size: 16px;background: rgb(255, 255, 255)"><span style="font-family:宋体">00，</span></span><span style="font-family: 宋体;font-size: 16px">下午：</span><span style="font-family: 宋体;font-size: 16px">16:45</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:28px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%"><span style="font-family: 宋体;font-size: 16px">开发区分院：</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:28px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%"><span style="font-family: 宋体;font-size: 16px">上午：</span><span style="font-family: 宋体;font-size: 16px">11:00，下午16:15</span></p><p style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;text-indent:28px;padding:0 0 0 0 ;text-autospace:ideograph-numeric;line-height:150%;background:rgb(255,255,255)"><span style=";font-family:宋体;font-size:13px"><span style="font-family:宋体"></span></span><br/></p><p><br/></p>
+		<address class="editor">
+		</address>
+	</article>
+</section>
+<h1 class="close" ></h1>
+
+<script type="text/javascript">
+	$(function(){
+		var aelen = $(".conn_q .ae-pagination").length;
+		if(aelen<=0){
+			$(".description").css("height","auto");	
+			$(".description p img").css("max-height","510px");	
+		}
+	});
+</script>
+<script>
+	$('.pdf_click').click(function(){
+	  $(this).siblings('.article_iframe').css('visibility','initial');
+	  $('.close').show()
+	})
+	$('.close').click(function(){
+	  $('.article_iframe').css('visibility','hidden');
+	  $(this).hide();
+	})
+  </script> 
+		  </div>
+		  <div class="clearit"></div>
+		</div>
+		
+		<div class="main_right">
+			<ul class="mainr_con">	  
+				<li>
+				   <a class="yclm" href="/Html/Special/ColumnBySiteId/102.html">医院概况</a>
+				</li>
+				<li>
+				   <a class="yclm" href="/Html/Special/ColumnBySiteId/100000002.html">电子导航</a>
+				</li>
+				<li>
+				   <a class="yclm" href="/Html/Special/ColumnBySiteId/116.html">就诊指南</a>
+				</li>
+				<li>
+				   <a class="yclm" href="/Html/Special/Departments/Index.html">科室介绍</a>
+				</li>
+				<li>
+				   <a class="yclm" href="/Html/Special/Doctors/Index.html">专家风采</a>
+				</li>
+				<li>
+				   <a class="yclm" href="/Html/Special/Columns/5/1.html">先进设备</a>
+				</li>
+				
+				<li>
+				   <a class="yclm" href="/Html/Special/Hospital/ContactUs.html">联系我们</a>
+				</li>
+ <li>
+				   <a class="yclm" href="/Html/Special/Home.html">返回主页</a>
+				</li>
+			</ul>
+		</div>
+		 
+ </div>
+
+    <img src="https://www.yzsbh.com/Content/Areas/Common/images/logo/wxShare.jpg" width="0" height="0" style="display: none" />
+        <script type="text/javascript">
+            var urlStr = window.location.href;
+            $(document).ready(function () {
+                var ua = window.navigator.userAgent.toLowerCase();
+                if (ua.match(/MicroMessenger/i) == 'micromessenger') {
+                    $.ajax({
+                        url: "/Mobile/Common/WxShare",
+                        type: "POST",
+                        datatype: "JSON",
+                        data: { url: encodeURIComponent(urlStr) },
+                        success: function (data) {
+                            if (data.status == 1) {
+                                $.getScript("https://res.wx.qq.com/open/js/jweixin-1.6.0.js", function () {
+                                    var appId = data.appId;
+                                    var timestamp = data.timestamp;
+                                    var nonceStr = data.noncestr;
+                                    var signature = data.signature;
+                                    var title = '门诊就诊须知'; // 分享标题
+                                    var desc = '尊敬的患者朋友：感谢您对我院的信任，为了方便您顺利就诊，节约等候时间，现将门诊就诊相关注意事项介绍如下：1、预约挂号我院'; // 分享描述
+                                    var link = urlStr; // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
+                                    var imgUrl = 'https://www.yzsbh.com/Content/Areas/Common/images/logo/wxShare.jpg'; // 分享图标
+                                    wx.config({
+                                        debug: false,
+                                        appId: appId,
+                                        timestamp: timestamp,
+                                        nonceStr: nonceStr,
+                                        signature: signature,
+                                        jsApiList: [
+                                            'checkJsApi',
+                                            'onMenuShareTimeline',
+                                            'onMenuShareAppMessage',
+                                            'onMenuShareQQ',
+                                            'onMenuShareWeibo',
+                                            'hideMenuItems',
+                                            'showMenuItems',
+                                            'hideAllNonBaseMenuItem',
+                                            'showAllNonBaseMenuItem',
+                                            'translateVoice',
+                                            'startRecord',
+                                            'stopRecord',
+                                            'onRecordEnd',
+                                            'playVoice',
+                                            'pauseVoice',
+                                            'stopVoice',
+                                            'uploadVoice',
+                                            'downloadVoice',
+                                            'chooseImage',
+                                            'previewImage',
+                                            'uploadImage',
+                                            'downloadImage',
+                                            'getNetworkType',
+                                            'openLocation',
+                                            'getLocation',
+                                            'hideOptionMenu',
+                                            'showOptionMenu',
+                                            'closeWindow',
+                                            'scanQRCode',
+                                            'chooseWXPay',
+                                            'openProductSpecificView',
+                                            'addCard',
+                                            'chooseCard',
+                                            'openCard',
+                                            'updateAppMessageShareData',
+                                            'updateTimelineShareData'
+                                        ]
+                                    });
+                                    wx.ready(function () {
+                                        //自定义“分享给朋友”及“分享到QQ”按钮的分享内容
+                                        wx.updateAppMessageShareData({
+                                            title: title, // 分享标题
+                                            desc: desc, // 分享描述
+                                            link: link, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
+                                            imgUrl:imgUrl, // 分享图标
+                                            success: function () {
+                                            // 设置成功
+                                            }
+                                        });
+                                         //自定义“分享到朋友圈”及“分享到QQ空间”按钮的分享内容
+                                        wx.updateTimelineShareData({
+                                            title: title, // 分享标题
+                                            desc: desc, // 分享描述
+                                            link: link, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
+                                            imgUrl:imgUrl, // 分享图标
+                                            success: function () {
+                                            // 设置成功
+                                            }
+                                        });
+                                    });
+                                });
+                            }
+                        },
+                        error: function () {
+                        }
+                    });
+                }
+            });
+
+        </script>
+        <!-- 54Doctor -->
+        <script type="text/javascript">
+        var _paq = _paq || [];
+        _paq.push(["setCookieDomain", "*.yzsbh.com"]);
+        _paq.push(["setDomains", ["*.yzsbh.com"]]);
+        _paq.push(['trackPageView']);
+        _paq.push(['enableLinkTracking']);
+        (function () {
+            var u = "https://tongji.54doctor.net/";
+            _paq.push(['setTrackerUrl', u + '54doctor.php']);
+            _paq.push(['setSiteId', 42]);
+            var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+            g.type = 'text/javascript'; g.async = true; g.defer = true; g.src = u + '54doctor.js'; s.parentNode.insertBefore(g, s);
+        })();
+        </script>
+        <noscript><p><img src="https://tongji.54doctor.net/54doctor.php?idsite=42" style="border:0;" alt="" /></p></noscript>
+        <!-- End 54Doctor Code -->
+
+
+</body>
+</html>
+ 
