@@ -22,6 +22,8 @@ from .agentarts_destination import (CAMPUS_PROMPT, CITY_PROMPT, HOSPITAL_PROMPT,
                                     OTHER_REGISTRATION, address_matches, campus_notice, city_notice, explicit_city, hospital_notice)
 from .agentarts_judge import JudgeOperation, judge_operation, open_session
 from .amap_models import HospitalPoi, is_campus_destination
+from .medical_triage import (evaluate_medical_triage, update_headache_event,
+                            headache_danger_mentioned)
 
 
 class Decision(BaseModel):
@@ -553,9 +555,83 @@ async def _combined_visit(request, query, backend, registration, decision, hospi
     return _reply(request,state,answer,'visit')
 
 
+def _symptom_subject(text):
+    match = re.match(r'^(?:(?:那|那么|现在|目前|今天|刚刚|但是|但)[，, ]*)?'
+                     r'(?:(?:我的?)?(家人|父亲|母亲|爸爸|妈妈|老人|孩子|患者)|(本人|我|他|她))', text)
+    if not match:
+        return None
+    person = match.group(1) or match.group(2)
+    return 'self' if person in {'我', '本人'} else person
+
+
+async def _symptom_reply(request, state, backend):
+    """Use the existing symptom gate before model routing or broad retrieval."""
+    query = request.query
+    triage = evaluate_medical_triage(query, [])
+    prior = state.get('headache_event')
+    subject = _symptom_subject(query)
+    non_live = bool(re.search(r'如果|假如|假设|科普|新闻|案例|举例', query))
+    if non_live and (re.match(r'^(?:如果|假如|假设)', query)
+                     or not re.search(r'(?:我|本人|患者|家人)(?:现在|今天|刚刚|确实)', query)):
+        state.pop('headache_event', None)
+        return None
+    new_event = bool(re.search(r'另一个人|换个人|另一次|上次|以前|曾经', query))
+    same_subject = not (prior and subject and prior.get('subject')
+                        and subject != prior['subject'])
+    factual_answer = re.search(r'今天|昨天|刚刚|上午|下午|晚上|小时|逐渐|突然|轻微|较轻|中度|严重|剧烈|[0-9一二三四五六七八九十]+分|没有|无|呕吐|发热|发烧|肢体|外伤|说话|视力|意识|抽搐|颈|高热|畏光|看不见|是的|不知道|不清楚', query)
+    pending = (prior and same_subject and not non_live and not new_event
+               and (factual_answer or headache_danger_mentioned(query)))
+    fresh_headache = triage is not None and triage.symptoms == ('headache',)
+    if fresh_headache or pending:
+        event_triage, event = update_headache_event(query, prior if pending else None)
+        event['subject'] = subject or (prior.get('subject') if pending else None)
+        administrative = re.search(r'医院|院区|停车|导航|挂号|预约|材料|报告|演示|模拟|药|取消', query)
+        if fresh_headache or event_triage.status == 'emergency' or not administrative:
+            triage = event_triage
+        else:
+            event = None
+        if event and triage.status in {'needs_clarification', 'non_emergency_information'}:
+            state['headache_event'] = event
+        else:
+            state.pop('headache_event', None)
+    else:
+        state.pop('headache_event', None)
+    if triage is None:
+        return None
+    if not triage.run_rag:
+        if triage.status == 'emergency':
+            answer = ('这些描述属于需要立即线下评估的危险信号。请尽快前往急诊；'
+                      '如症状正在加重、意识异常或行动困难，请联系当地急救。'
+                      'CareGuide 不能代替急救或医生诊断。')
+            task = 'symptom_urgent'
+        else:
+            answer = '\n'.join(triage.questions)
+            task = ('symptom_clarify_headache' if triage.symptoms == ('headache',)
+                    else 'symptom_clarify')
+        return _reply(request, state, answer, task)
+    # Symptom information must use care-guidance scope, never drug labels or
+    # unreviewed research from the broad /search endpoint.
+    topic = '头痛就诊前记录哪些信息 ' if triage.symptoms == ('headache',) else ''
+    try:
+        result = await backend('POST', '/tools/query', json={
+            'agent': 'triage', 'tool': 'search_care_guidance',
+            'arguments': {'query': (topic + query)[:1000], 'top_k': 3},
+        })
+    except HTTPException:
+        return _reply(request, state, _knowledge_answer(None), 'knowledge')
+    if not isinstance(result, dict):
+        return _reply(request, state, _knowledge_answer(None), 'knowledge')
+    answer = _knowledge_answer({'success': result.get('status') == 'found',
+                                'status': result.get('status'), 'results': result.get('evidence')})
+    return _reply(request, state, answer, 'knowledge')
+
+
 async def run(request, backend, registration, *, present_read_errors=False, compose_visit=True, hospital_guide=None):
     state = decode_state(request)
     query = request.query
+    symptom_reply = await _symptom_reply(request, state, backend)
+    if symptom_reply is not None:
+        return symptom_reply
     correction = _read_correction(state, query)
     if correction:
         return _reply(request, state, correction)

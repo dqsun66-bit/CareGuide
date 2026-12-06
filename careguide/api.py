@@ -575,7 +575,10 @@ async def search(query: str, top_k: int = 5, rewrite: bool = False, rerank: bool
         raise HTTPException(503, '查询改写和重排需要独立配置模型服务')
     result = await engine.tool_manager.search_with_rewrite('knowledge_search', query, top_k,
                                                          use_rewrite=rewrite, use_rerank=rerank)
-    return {'results': result.data or [], 'success': result.success, 'reranked': result.reranked}
+    status = ('found' if result.success else
+              'not_covered' if result.error_code == 'not_covered' else 'source_unavailable')
+    return {'results': result.data or [], 'success': result.success,
+            'status': status, 'reranked': result.reranked}
 
 
 @app.get('/handoffs')

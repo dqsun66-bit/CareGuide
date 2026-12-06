@@ -355,7 +355,11 @@ class MCPToolManager:
                         merged.append(item)
 
         if not merged:
-            return ToolResult(success=False, data=[], tool_name=tool_name, error="所有子查询均无结果")
+            empty_success = all(isinstance(r, ToolResult) and r.success
+                                and isinstance(r.data, list) for r in results)
+            return ToolResult(success=False, data=[], tool_name=tool_name,
+                              error="所有子查询均无结果" if empty_success else "检索调用失败",
+                              error_code='not_covered' if empty_success else 'upstream_error')
 
         # 4. 重排：用 LLM 对合并结果按相关性打分，取 Top-K
         if use_rerank:

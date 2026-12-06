@@ -24,7 +24,7 @@ class TriageDecision:
 _NEGATION = re.compile(
     r"(?:没有|没出现|无|未出现)([^。；！？\n]*?)(?=但|不过|然而|[。；！？\n]|$)"
 )
-_HEADACHE_TERMS = ("头痛", "头疼", "头有点疼")
+_HEADACHE_TERMS = ("头痛", "头疼", "头有点疼", "头有点痛")
 _DANGER_TERMS = (
     "肢体无力", "肢体麻木", "面歪", "口角歪斜", "说话困难", "言语不清",
     "意识不清", "意识模糊", "抽搐", "高热", "颈部僵硬", "颈硬", "畏光",
@@ -82,7 +82,7 @@ def is_headache_triage_request(message: str, history: list[dict]) -> bool:
     ))
     current_symptom = bool(re.search(
         r"(?:我|本人|患者|现在|今天|刚刚|突然)[^。！？\n]{0,24}"
-        r"(?:头痛|头疼|头有点疼)|(?:头痛|头疼|头有点疼)[^。！？\n]{0,16}"
+        r"(?:头痛|头疼|头有点疼|头有点痛)|(?:头痛|头疼|头有点疼|头有点痛)[^。！？\n]{0,16}"
         r"(?:了|不舒服|[0-9一二三四五六七八九十]+分)",
         current,
     ))
@@ -271,6 +271,52 @@ def _recent_user_text(history: Iterable[dict]) -> str:
 def _negated_terms(text: str) -> set[str]:
     spans = [match.group(1) for match in _NEGATION.finditer(text)]
     return {term for term in _DANGER_TERMS if any(term in span for span in spans)}
+
+
+def headache_danger_mentioned(message: str) -> bool:
+    return any(term in message for term in _DANGER_TERMS)
+
+
+def update_headache_event(message: str, previous: dict | None = None) -> tuple[TriageDecision, dict]:
+    """Accumulate stated facts for one pending event, with per-fact corrections.
+
+    Calendar timing, onset mode and severity are separate dimensions. We reuse
+    the existing gate's criteria; no new diagnostic rules are introduced here.
+    """
+    from dataclasses import replace
+
+    event = dict(previous or {})
+    signs = dict(event.get('signs', {}))
+    for clause in re.split(r'[，,。；;！？\n]|不过|然而|可是|但', message):
+        denied = _negated_terms(clause)
+        for term in _DANGER_TERMS:
+            if term in clause:
+                signs[term] = term not in denied
+    event['signs'] = signs
+    timing = re.search(r'今天|昨天|刚刚|上午|下午|晚上|[0-9一二三四五六七八九十]+(?:小时|天|周)', message)
+    if timing:
+        event['timing'] = timing.group()
+    if re.search(r'逐渐|慢慢|不是突然|并非突然', message):
+        event['onset'] = '逐渐'
+    elif re.search(r'突然|几秒|雷击|霹雳', message):
+        event['onset'] = '突然'
+    severity = re.search(r'[0-9一二三四五六七八九十]+分|轻微|较轻|中度|严重|剧烈|一生中最痛', message)
+    if severity:
+        # Preserve an explicit severe descriptor alongside a numerical score.
+        event['severity'] = severity.group()
+        if re.search(r'严重|剧烈|一生中最痛', message):
+            event['severity'] += ' 剧烈'
+    if re.search(r'发热|发烧|呕吐|视力|肢体|说话|外伤|受伤|没有|无|未出现', message):
+        event['associated_answered'] = True
+    projected = '头痛，' + '，'.join(str(event.get(key, '')) for key in ('timing', 'onset', 'severity'))
+    projected += '，' + '，'.join(term for term, present in signs.items() if present)
+    decision = evaluate_headache_triage(projected, [])
+    if decision.status != 'emergency' and event.get('associated_answered'):
+        questions = tuple(q for q in decision.questions if not q.startswith('是否伴随'))
+        decision = replace(decision, questions=questions,
+                           status=decision.status if questions else 'non_emergency_information',
+                           run_rag=not questions)
+    return decision, event
 
 
 def evaluate_headache_triage(message: str, history: list[dict]) -> TriageDecision:
