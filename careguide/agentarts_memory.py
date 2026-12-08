@@ -60,6 +60,11 @@ def context(state):
         data['demo_active'] = True
     if state.get('pending_read_options'):
         data['pending_read_options'] = state['pending_read_options']
+    if state.get('visit_read_scope'):
+        scope = state['visit_read_scope']
+        data['visit_read_scope'] = {key: _excerpt(scope.get(key, ''), 180)
+                                    for key in ('city', 'hospital_name')}
+        data['visit_read_scope']['tasks'] = scope.get('tasks', [])[:2]
     for key in ('choices', 'campuses'):
         if state.get(key):
             data[key] = [{k: _excerpt(row[k], 120) for k in ('name', 'address') if row.get(k)}

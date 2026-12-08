@@ -358,7 +358,8 @@ async def _find_parking(state, hospital, decision, backend):
     return _parking_list(found, decision.limit)
 
 
-_DESTINATION_KEYS = ('pending_destination', 'destination_limit', 'destination_scope', 'destination_city', 'destination_topic', 'pending_visit')
+_DESTINATION_KEYS = ('pending_destination', 'destination_limit', 'destination_scope', 'destination_city', 'destination_topic', 'pending_visit',
+                     'visit_read_scope')
 
 
 def _clear_destination(state):
@@ -520,6 +521,7 @@ def _read_correction(state, query):
                               r'(?:挂号|停车|车位)(?:资料)?(?:查询|查找)', text))
     if cancel:
         _clear_destination(state)
+        state.pop('care_visit_pending', None)
         state['phase'] = 'request_cancelled'
         return '已停止本次资料查询。请说明接下来需要的帮助。'
     return ''
@@ -670,13 +672,17 @@ async def _symptom_reply(request, state, backend):
 
 
 async def run(request, backend, registration, *, present_read_errors=False, compose_visit=True,
-              hospital_guide=None, semantic_resolver=None):
+              hospital_guide=None, semantic_resolver=None, visit_resolver=None):
     state = decode_state(request)
     query = request.query
     symptom_reply = await _symptom_reply(request, state, backend)
     if symptom_reply is not None:
         from .symptom_visit import add_visit_options
         return await add_visit_options(request, symptom_reply, backend, registration, hospital_guide)
+    from .visit_read_intent import update_pending_tasks
+    task_update = update_pending_tasks(request, state)
+    if task_update is not None:
+        return task_update
     correction = _read_correction(state, query)
     if correction:
         return _reply(request, state, correction)
@@ -694,6 +700,12 @@ async def run(request, backend, registration, *, present_read_errors=False, comp
     if re.fullmatch(r'(?:我|这次|本次)?(?:不用|不坐|不需要|不再需要)(?:坐|使用)?轮椅(?:了)?[。！! ]*', query):
         state['wheelchair_requested'] = False
         return _reply(request, state, '已更新本次出行需求，后续按无需轮椅处理。', 'clarify')
+    if compose_visit:
+        from .visit_read_intent import resolve_visit_read
+        visit_reply = await resolve_visit_read(request, state, backend, registration,
+                                               hospital_guide, visit_resolver)
+        if visit_reply is not None:
+            return visit_reply
     lookup_query = _hospital_lookup_query(query)
     explicit_lookup = lookup_query and re.match(r'^(?:请)?(?:帮我)?(?:查询|查找|查|找)',query)
     followup = None if explicit_lookup else _destination_followup(state, query)
@@ -814,7 +826,7 @@ def _read_failure(request, query, working_state, kind, answer):
 
 def _clear_parking(state):
     for key in ('registration_hospital', 'visit_campus', 'parking_session', 'hospital', 'phase', 'choices', 'displayed_count', 'candidate_version',
-                'parking_ids', 'selected_index', 'selected_name', 'campuses', 'care_visit_pending'):
+                'parking_ids', 'selected_index', 'selected_name', 'campuses', 'care_visit_pending', 'visit_read_scope'):
         state.pop(key, None)
 
 
@@ -1007,8 +1019,17 @@ async def _execute(request, state, decision, query, backend, registration, hospi
                 from copy import deepcopy
                 original_history = deepcopy(state.get('dialogue', {'recent': [], 'older': []}))
                 try:
-                    result = await _execute(request, state, Decision(kind='registration'),
-                                            '这家医院怎么挂号', backend, registration, hospital_guide)
+                    tasks = (continue_care_visit.get('tasks', []) if isinstance(continue_care_visit, dict)
+                             else ['registration'])
+                    if set(tasks) == {'registration', 'parking'}:
+                        selected_request = request.model_copy(update={'state': encode_state(request, state)})
+                        result = await _combined_visit(selected_request, '这家医院怎么挂号，附近怎么停车',
+                                                       backend, registration, Decision(kind='registration'), hospital_guide)
+                    else:
+                        task = 'parking' if tasks == ['parking'] else 'registration'
+                        normalized = '这家医院附近怎么停车' if task == 'parking' else '这家医院怎么挂号'
+                        result = await _execute(request, state, Decision(kind=task),
+                                                normalized, backend, registration, hospital_guide)
                 except HTTPException:
                     state.update(hospital=hospital, phase='hospital_selected')
                     state.pop('registration_hospital', None)
@@ -1017,10 +1038,13 @@ async def _execute(request, state, decision, query, backend, registration, hospi
                         '\n\n官方挂号资料查询暂时不可用，医院选择已保留，可稍后重试；需要时可继续查停车。', 'select')
                 continued = decode_state(request.model_copy(update={'state': result['state']}))
                 continued['dialogue'] = original_history
-                continued['pending_read_options'] = ['registration', 'parking']
+                if 'parking' not in tasks:
+                    continued['pending_read_options'] = ['registration', 'parking']
+                else:
+                    continued.pop('pending_read_options', None)
                 return _reply(request, continued,
                     f"已选定 **{hospital['name']}**（{hospital['address']}）。\n\n"
-                    + result['answer'] + '\n\n需要周边停车和导航，可以接着说“查停车”。', 'select')
+                    + result['answer'] + ('\n\n需要周边停车和导航，可以接着说“查停车”。' if 'parking' not in tasks else ''), 'select')
             state['pending_read_options'] = ['registration', 'parking']
             return _reply(request,state,f"已确认 **{hospital['name']}**（{hospital['address']}）。可以继续询问这家医院周边停车，也可以查询官方挂号方式。需要我把两项一起查好吗？",'select')
         if state.get('phase') == 'campus':

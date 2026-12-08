@@ -203,8 +203,10 @@ async def workflow_turn(request: agentarts_turn.TurnRequest):
         return await backend('POST', '/hospital-guide', json={
             'query': question, 'hospital_name': target.get('name', ''),
             'address': target.get('address', ''), 'city': target.get('city_name') or ''})
+    from .workflow_read_model import interpret_visit_request
     return await agentarts_turn.run(request, backend, lookup, present_read_errors=True,
-                                   hospital_guide=guide, semantic_resolver=interpret_read_followup)
+                                   hospital_guide=guide, semantic_resolver=interpret_read_followup,
+                                   visit_resolver=interpret_visit_request)
 
 
 @app.post("/route", dependencies=[Depends(authenticate)], operation_id="planMapRoute")
